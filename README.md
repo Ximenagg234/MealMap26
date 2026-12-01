@@ -123,7 +123,7 @@ curl -X POST http://localhost:3000/seed -H "x-seed-key: <el valor de SEED_KEY en
 
 También puedes llamarlo desde Swagger (`/api`, sección *Seed*). El administrador se crea con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de tu `.env`.
 
-**Usuario de demo (opcional).** Si defines `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD`, el seed también crea ese usuario (rol `USER`) con datos completos: metas diarias (2000 kcal, 150 g de proteína, 200 g de carbohidratos y 67 g de grasa), el plan semanal generado, 14 ingredientes en la nevera y las 3 primeras líneas de cada tipo de la lista de compras marcadas como compradas. Si el usuario ya existe, no se toca. Si falta alguna de las dos variables, se omite y la respuesta trae `demoUser: { created: 0, skipped: 0 }`.
+**Usuario de demo (opcional).** Si defines `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD`, el seed también crea ese usuario (rol `USER`) con datos completos: metas diarias (2000 kcal, 150 g de proteína, 200 g de carbohidratos y 67 g de grasa), el plan semanal generado, 14 ingredientes en la nevera y las 3 primeras líneas de cada tipo de la lista de compras marcadas como compradas. Si el usuario ya existe (por ejemplo, registrado a mano y vacío), el seed **solo le completa lo que le falta**, cada cosa por separado: las metas si no tiene ninguna, el plan de la semana si no lo tiene y ya hay metas, la nevera si está vacía y las compras si no hay ninguna marcada. Nunca borra ni cambia lo que el usuario ya tiene, ni su contraseña ni su rol. La respuesta trae `demoUser: { created, skipped, completed }`: `created: 1` si lo creó, `completed: 1` si ya existía y se le rellenó algo, `skipped: 1` si ya existía y no le faltaba nada. Si falta alguna de las dos variables, se omite y todo queda en 0.
 
 ## Variables de entorno
 
