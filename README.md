@@ -119,6 +119,8 @@ Las tablas se crean solas al arrancar (`synchronize` está activo mientras `NODE
 curl -X POST http://localhost:3000/seed -H "x-seed-key: <el valor de SEED_KEY en tu .env>"
 ```
 
+**Carga automática.** En producción la API ejecuta este mismo seed sola al arrancar (cada despliegue o reinicio), así que una base nueva queda con datos sin pasos manuales. `SEED_ON_START=false` lo desactiva; en desarrollo, `SEED_ON_START=true` lo activa. Si falla, la API arranca igual y `POST /seed` permite reintentarlo.
+
 También puedes llamarlo desde Swagger (`/api`, sección *Seed*). El administrador se crea con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de tu `.env`.
 
 **Usuario de demo (opcional).** Si defines `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD`, el seed también crea ese usuario (rol `USER`) con datos completos: metas diarias (2000 kcal, 150 g de proteína, 200 g de carbohidratos y 67 g de grasa), el plan semanal generado, 14 ingredientes en la nevera y las 3 primeras líneas de cada tipo de la lista de compras marcadas como compradas. Si el usuario ya existe, no se toca. Si falta alguna de las dos variables, se omite y la respuesta trae `demoUser: { created: 0, skipped: 0 }`.
@@ -136,6 +138,7 @@ Se definen en `.env` (no se sube a git). `.env.example` es la plantilla: **si ag
 | `JWT_SECRET` | Secreto con el que se firman los tokens. Usa uno largo y aleatorio. **La app no arranca sin él.** |
 | `JWT_EXPIRES_IN_SECONDS` | Duración del token (por defecto 3600). |
 | `SEED_KEY` | Llave que debe enviarse en el header `x-seed-key` para usar `POST /seed`. Si no está definida, el seed queda deshabilitado. |
+| `SEED_ON_START` | `true` o `false`. Por defecto el seed se carga al arrancar solo en producción. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales del administrador que crea el seed. Cámbialas en producción. |
 | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Opcionales. Si están las dos, el seed crea un usuario de demo con metas, plan semanal, nevera y compras marcadas. No las subas al repositorio. |
 
