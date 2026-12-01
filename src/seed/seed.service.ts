@@ -1,14 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import { Category } from '../categories/entities/category.entity.js';
+import { FridgeService } from '../fridge/fridge.service.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
+import { IngredientType } from '../ingredients/enums/ingredient-type.enum.js';
+import { MealPlanService } from '../meal-plan/meal-plan.service.js';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
 import { Recipe } from '../recipes/entities/recipe.entity.js';
 import { computeMacrosPerServing } from '../recipes/recipe-macros.js';
 import { User } from '../users/entities/user.entity.js';
 import { Role } from '../users/enums/role.enum.js';
+import { UsersService } from '../users/users.service.js';
 import { CATEGORIES } from './data/categories.data.js';
 import { INGREDIENTS, IngredientSeed } from './data/ingredients.data.js';
 import { RECIPES, RecipeSeed } from './data/recipes.data.js';
@@ -23,15 +27,49 @@ export interface SeedSummary {
   ingredients: Counter;
   recipes: Counter;
   admin: Counter;
+  // Queda en 0/0 si no se definen DEMO_USER_EMAIL y DEMO_USER_PASSWORD
+  demoUser: Counter;
 }
 
 const BCRYPT_ROUNDS = 10;
+
+// Metas diarias del usuario de demo
+const DEMO_MACROS = {
+  dailyCalories: 2000,
+  dailyProtein: 150,
+  dailyCarbs: 200,
+  dailyFat: 67,
+};
+
+// Ingredientes que el usuario de demo tiene en la nevera (14, de los cuatro tipos)
+const DEMO_FRIDGE = [
+  'Pechuga de pollo',
+  'Huevo',
+  'Arroz blanco',
+  'Tomate',
+  'Cebolla',
+  'Ajo',
+  'Leche',
+  'Queso fresco',
+  'Aguacate',
+  'Zanahoria',
+  'Avena',
+  'Aceite de oliva',
+  'Papa',
+  'Yogur natural',
+];
+
+// Cuántas líneas de la lista de compras de cada tipo se dejan marcadas como compradas
+const DEMO_BOUGHT_PER_TYPE = 3;
 
 @Injectable()
 export class SeedService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly config: ConfigService,
+    private readonly usersService: UsersService,
+    private readonly mealPlanService: MealPlanService,
+    private readonly fridgeService: FridgeService,
   ) {}
 
   // Idempotente: crea solo lo que no existe y nunca sobrescribe datos existentes.
@@ -42,12 +80,13 @@ export class SeedService {
       .toLowerCase();
     const adminPassword = this.config.getOrThrow<string>('ADMIN_PASSWORD');
 
-    return this.dataSource.transaction(async (manager) => {
+    const summary = await this.dataSource.transaction(async (manager) => {
       const summary: SeedSummary = {
         categories: { created: 0, skipped: 0 },
         ingredients: { created: 0, skipped: 0 },
         recipes: { created: 0, skipped: 0 },
         admin: { created: 0, skipped: 0 },
+        demoUser: { created: 0, skipped: 0 },
       };
 
       // Categorías
@@ -141,6 +180,73 @@ export class SeedService {
 
       return summary;
     });
+
+    // Va después de la transacción: los servicios de la app usan sus propios repositorios
+    // y necesitan ya confirmados el catálogo y las recetas
+    summary.demoUser = await this.seedDemoUser();
+    return summary;
+  }
+
+  // Usuario de demo opcional: solo si están DEMO_USER_EMAIL y DEMO_USER_PASSWORD.
+  // Si ya existe no se toca (nunca se sobrescriben sus datos).
+  private async seedDemoUser(): Promise<Counter> {
+    const email = this.config
+      .get<string>('DEMO_USER_EMAIL')
+      ?.trim()
+      .toLowerCase();
+    const password = this.config.get<string>('DEMO_USER_PASSWORD');
+    if (!email || !password) {
+      return { created: 0, skipped: 0 };
+    }
+
+    const users = this.dataSource.getRepository(User);
+    if (await users.existsBy({ email })) {
+      return { created: 0, skipped: 1 };
+    }
+
+    const user = await users.save(
+      users.create({
+        email,
+        password: await bcrypt.hash(password, BCRYPT_ROUNDS),
+        role: Role.USER,
+      }),
+    );
+
+    await this.usersService.updateMacros(user.id, DEMO_MACROS);
+    await this.mealPlanService.generate(user.id);
+    await this.fillDemoFridge(user.id);
+    await this.markDemoShoppingAsBought(user.id);
+    return { created: 1, skipped: 0 };
+  }
+
+  private async fillDemoFridge(userId: string): Promise<void> {
+    const ingredients = await this.dataSource
+      .getRepository(Ingredient)
+      .findBy({ name: In(DEMO_FRIDGE) });
+    for (const ingredient of ingredients) {
+      await this.fridgeService.add(userId, ingredient.id);
+    }
+  }
+
+  // Marca como compradas las primeras líneas (por nombre) de cada tipo de ingrediente
+  private async markDemoShoppingAsBought(userId: string): Promise<void> {
+    const { items } = await this.mealPlanService.getShoppingList(userId);
+    const sorted = [...items].sort((a, b) =>
+      a.name.localeCompare(b.name, 'es'),
+    );
+
+    for (const type of Object.values(IngredientType)) {
+      const lines = sorted
+        .filter((item) => item.type === type)
+        .slice(0, DEMO_BOUGHT_PER_TYPE);
+      for (const line of lines) {
+        await this.mealPlanService.setBought(userId, {
+          ingredientId: line.ingredientId,
+          unit: line.unit,
+          bought: true,
+        });
+      }
+    }
   }
 
   // Macros por porción con los valores del archivo del seed (no con los de la base,
