@@ -223,7 +223,7 @@ Todas las rutas piden token. **Leer** (`GET`) está disponible para cualquier us
 | DELETE | `/categories/:id` | ADMIN | Eliminar categoría (409 si tiene recetas) |
 | GET | `/ingredients` | Token | Listar ingredientes, ordenados por nombre. `?search=pollo` filtra por nombre |
 | GET | `/ingredients/:id` | Token | Ver un ingrediente |
-| POST | `/ingredients` | ADMIN | Crear ingrediente (`name`, `caloriesPer100g`, `proteinPer100g`, `carbsPer100g`, `fatPer100g` y, opcional, `gramsPerUnit`) |
+| POST | `/ingredients` | ADMIN | Crear ingrediente (`name`, `caloriesPer100g`, `proteinPer100g`, `carbsPer100g`, `fatPer100g` y, opcional, `gramsPerUnit` y `type`: `FRESH`, `PROTEIN`, `DAIRY` o `PANTRY`, que por defecto es `PANTRY`) |
 | PATCH | `/ingredients/:id` | ADMIN | Editar ingrediente (parcial). Si cambian sus macros o `gramsPerUnit`, recalcula las recetas que lo usan |
 | DELETE | `/ingredients/:id` | ADMIN | Eliminar ingrediente (409 si alguna receta lo usa; de las neveras se quita solo) |
 | GET | `/recipes` | Token | Listar recetas, ordenadas por nombre. Filtros opcionales y combinables: `categoryId`, `search`, `maxPrepTime`, `maxCalories`, `minProtein` |
@@ -266,7 +266,8 @@ Cómo funcionan las sugerencias:
 | PATCH | `/users/me/macros` | Actualizar las metas de macros |
 | POST | `/meal-plan/generate` | Generar el plan semanal según los macros del usuario |
 | GET | `/meal-plan` | Ver el plan semanal actual |
-| GET | `/meal-plan/shopping-list` | Lista de compras con cantidades exactas |
+| GET | `/meal-plan/shopping-list` | Lista de compras con cantidades exactas; cada ítem trae el `type` de su ingrediente y si ya está comprado (`bought`) |
+| PATCH | `/meal-plan/shopping-list/bought` | Marcar o desmarcar como comprada una línea de la lista (`ingredientId`, `unit` y `bought`). Es idempotente y las marcas se borran al generar un plan nuevo |
 
 ## Autenticación y roles
 
@@ -293,7 +294,7 @@ Todos los IDs son UUID.
 |---|---|
 | `users` | `id`, `email` (único), `password` (hash), `role` (`ADMIN` \| `USER`), `twoFASecret`, `twoFAEnabled`, `dailyCalories`, `dailyProtein`, `dailyCarbs`, `dailyFat`, `createdAt` |
 | `recipes` | `id`, `name`, `description`, `prepTimeMinutes`, `calories`, `protein`, `carbs`, `fat`, `servingSize`, `categoryId`, `createdAt` |
-| `ingredients` | `id`, `name` (único), `caloriesPer100g`, `proteinPer100g`, `carbsPer100g`, `fatPer100g`, `gramsPerUnit` (peso de una unidad en g; `null` si no aplica) |
+| `ingredients` | `id`, `name` (único), `caloriesPer100g`, `proteinPer100g`, `carbsPer100g`, `fatPer100g`, `gramsPerUnit` (peso de una unidad en g; `null` si no aplica), `type` (`FRESH`, `PROTEIN`, `DAIRY` o `PANTRY`; agrupa la lista de compras) |
 | `recipe_ingredients` | `id`, `recipeId`, `ingredientId`, `quantity`, `unit` (`g` \| `ml` \| `unidad`) |
 | `categories` | `id`, `name` (único). Ej.: "Alto en proteína", "Vegetariano", "Rápido", "Desayuno", "Snack" |
 | `user_ingredients` | `id`, `userId`, `ingredientId` (la nevera del usuario) |
@@ -325,7 +326,7 @@ Las pruebas de integración usan una base **separada**, `mealmap_test`, que se c
 
 En la carpeta `postman/` hay una colección lista para importar, con pruebas automáticas (aserciones) en cada petición:
 
-- `MealMap.postman_collection.json` — la colección (115 peticiones, 191 verificaciones).
+- `MealMap.postman_collection.json` — la colección (122 peticiones, 201 verificaciones).
 - `MealMap.postman_environment.json` — el entorno "MealMap - Local" con las variables.
 - `MealMap.render.postman_environment.json` — el entorno "MealMap - Render": trae `baseUrl` apuntando a la aplicación desplegada. Los datos de acceso (`seedKey`, `adminEmail` y `adminPassword`) van en blanco porque son secretos y no se suben al repositorio; se escriben una sola vez en Postman.
 

@@ -1,8 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
+import { IngredientType } from '../src/ingredients/enums/ingredient-type.enum.js';
 import { MealPlanEntry } from '../src/meal-plan/entities/meal-plan-entry.entity.js';
 import { MealPlan } from '../src/meal-plan/entities/meal-plan.entity.js';
+import { ShoppingCheck } from '../src/meal-plan/entities/shopping-check.entity.js';
 import { MealType } from '../src/meal-plan/enums/meal-type.enum.js';
 import { Recipe } from '../src/recipes/entities/recipe.entity.js';
 import { User } from '../src/users/entities/user.entity.js';
@@ -343,8 +345,112 @@ describe('Plan semanal y macros (e2e)', () => {
       }
     });
 
+    it('cada ítem trae el tipo de su ingrediente', async () => {
+      const res = await http().get('/meal-plan/shopping-list').set(auth(anaToken)).expect(200);
+      const items = res.body.items as { name: string; type: string }[];
+
+      const stored: { name: string; type: string }[] = await dataSource.query(
+        'SELECT name, type FROM ingredients',
+      );
+      const typeByName = new Map(stored.map((i) => [i.name, i.type]));
+      for (const item of items) {
+        expect(Object.values(IngredientType)).toContain(item.type);
+        expect(item.type).toBe(typeByName.get(item.name));
+      }
+    });
+
     it('cada usuario ve solo su lista', async () => {
       await http().get('/meal-plan/shopping-list').set(auth(betoToken)).expect(404);
+    });
+
+    it('al principio ninguna línea está comprada', async () => {
+      const res = await http().get('/meal-plan/shopping-list').set(auth(anaToken)).expect(200);
+
+      expect((res.body.items as { bought: boolean }[]).every((item) => item.bought === false)).toBe(true);
+    });
+  });
+
+  describe('PATCH /meal-plan/shopping-list/bought', () => {
+    interface Line {
+      ingredientId: string;
+      unit: string;
+      bought: boolean;
+    }
+    const list = async (token = anaToken) =>
+      (await http().get('/meal-plan/shopping-list').set(auth(token)).expect(200)).body.items as Line[];
+    const mark = (body: object, token = anaToken) =>
+      http().patch('/meal-plan/shopping-list/bought').set(auth(token)).send(body);
+    const checksOf = async () => {
+      const plan = await dataSource.getRepository(MealPlan).findOneByOrFail({ userId: anaId });
+      return dataSource.getRepository(ShoppingCheck).countBy({ mealPlanId: plan.id });
+    };
+
+    it('responde 401 sin token', async () => {
+      await http().patch('/meal-plan/shopping-list/bought').send({}).expect(401);
+    });
+
+    it('responde 403 a un ADMIN', async () => {
+      await mark({}, adminToken).expect(403);
+    });
+
+    it('marca una línea y la lista la devuelve comprada, sin tocar las demás', async () => {
+      const [first, ...others] = await list();
+
+      await mark({ ingredientId: first.ingredientId, unit: first.unit, bought: true }).expect(204);
+
+      const after = await list();
+      expect(after.find((i) => i.ingredientId === first.ingredientId && i.unit === first.unit)?.bought).toBe(true);
+      expect(after.filter((i) => i.bought)).toHaveLength(1);
+      expect(after).toHaveLength(others.length + 1);
+    });
+
+    it('marcarla otra vez no duplica la marca', async () => {
+      const [first] = await list();
+      const body = { ingredientId: first.ingredientId, unit: first.unit, bought: true };
+
+      await mark(body).expect(204);
+      await mark(body).expect(204);
+
+      expect(await checksOf()).toBe(1);
+    });
+
+    it('le quita la marca, y quitarla de nuevo tampoco da error', async () => {
+      const [first] = await list();
+      const body = { ingredientId: first.ingredientId, unit: first.unit, bought: false };
+
+      await mark(body).expect(204);
+      await mark(body).expect(204);
+
+      expect((await list()).some((item) => item.bought)).toBe(false);
+      expect(await checksOf()).toBe(0);
+    });
+
+    it.each([
+      ['un id que no es UUID', { ingredientId: 'no-es-uuid', unit: 'g', bought: true }],
+      ['una unidad que no existe', { ingredientId: '00000000-0000-4000-8000-000000000000', unit: 'kg', bought: true }],
+      ['bought que no es booleano', { ingredientId: '00000000-0000-4000-8000-000000000000', unit: 'g', bought: 'sí' }],
+      ['sin bought', { ingredientId: '00000000-0000-4000-8000-000000000000', unit: 'g' }],
+    ])('responde 400 con %s', async (_caso, body) => {
+      await mark(body).expect(400);
+    });
+
+    it('responde 404 si la línea no está en la lista', async () => {
+      await mark({ ingredientId: '00000000-0000-4000-8000-000000000000', unit: 'g', bought: true }).expect(404);
+    });
+
+    it('responde 404 si el usuario no tiene plan esta semana', async () => {
+      await mark({ ingredientId: '00000000-0000-4000-8000-000000000000', unit: 'g', bought: true }, betoToken).expect(404);
+    });
+
+    it('al generar un plan nuevo las marcas se borran con el plan anterior', async () => {
+      const [first] = await list();
+      await mark({ ingredientId: first.ingredientId, unit: first.unit, bought: true }).expect(204);
+      expect(await checksOf()).toBe(1);
+
+      await http().post('/meal-plan/generate').set(auth(anaToken)).expect(201);
+
+      expect((await list()).some((item) => item.bought)).toBe(false);
+      expect(await checksOf()).toBe(0);
     });
   });
 });

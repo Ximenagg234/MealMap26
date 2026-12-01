@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IngredientType } from '../../ingredients/enums/ingredient-type.enum.js';
 import { Unit } from '../../recipes/enums/unit.enum.js';
 import { MealType } from '../enums/meal-type.enum.js';
 
@@ -125,6 +126,9 @@ export class ShoppingItemResponse {
    */
   name: string;
 
+  @ApiProperty({ enum: IngredientType, example: IngredientType.PROTEIN })
+  type: IngredientType;
+
   /**
    * Cantidad total a comprar, redondeada hacia arriba al entero
    * @example 1054
@@ -139,6 +143,12 @@ export class ShoppingItemResponse {
    * @example "1,06 kg de pechuga de pollo"
    */
   label: string;
+
+  /**
+   * Si el usuario ya marcó esta línea como comprada
+   * @example false
+   */
+  bought: boolean;
 }
 
 export class ShoppingListResponse {

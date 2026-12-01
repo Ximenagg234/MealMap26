@@ -118,6 +118,17 @@ describe('Ingredientes (e2e)', () => {
       expect((await findByName('Pechuga de pollo')).gramsPerUnit).toBeNull();
     });
 
+    it('el seed clasifica cada ingrediente por tipo (el repollo es fresco, no una proteína)', async () => {
+      expect(await findByName('Pechuga de pollo')).toMatchObject({ type: 'PROTEIN' });
+      expect(await findByName('Repollo')).toMatchObject({ type: 'FRESH' });
+      expect(await findByName('Huevo')).toMatchObject({ type: 'DAIRY' });
+      expect(await findByName('Arroz blanco')).toMatchObject({ type: 'PANTRY' });
+    });
+
+    it('el seed define el tipo de todos los ingredientes', () => {
+      expect(INGREDIENTS.every((ingredient) => ingredient.type)).toBe(true);
+    });
+
     it('search no distingue mayúsculas y busca en cualquier parte del nombre', async () => {
       const res = await http()
         .get('/ingredients?search=POLLO')
@@ -160,7 +171,7 @@ describe('Ingredientes (e2e)', () => {
   });
 
   describe('POST /ingredients', () => {
-    it('crea un ingrediente (sin gramsPerUnit queda en null)', async () => {
+    it('crea un ingrediente (sin gramsPerUnit queda en null y sin tipo en PANTRY)', async () => {
       const res = await http()
         .post('/ingredients')
         .set(auth(adminToken))
@@ -171,7 +182,18 @@ describe('Ingredientes (e2e)', () => {
         id: expect.any(String),
         ...quinua,
         gramsPerUnit: null,
+        type: 'PANTRY',
       });
+    });
+
+    it('crea un ingrediente con su tipo', async () => {
+      const res = await http()
+        .post('/ingredients')
+        .set(auth(adminToken))
+        .send({ ...quinua, name: 'Fresa silvestre', type: 'FRESH' })
+        .expect(201);
+
+      expect(res.body.type).toBe('FRESH');
     });
 
     it('crea un ingrediente con gramsPerUnit', async () => {
@@ -198,6 +220,7 @@ describe('Ingredientes (e2e)', () => {
       ],
       ['falta un macro', { ...quinua, name: 'X5', carbsPer100g: undefined }],
       ['gramsPerUnit en 0', { ...quinua, name: 'X6', gramsPerUnit: 0 }],
+      ['un tipo que no existe', { ...quinua, name: 'X7', type: 'SNACKS' }],
       ['campos que no existen', { ...quinua, name: 'X7', price: 10 }],
     ])('responde 400 con %s', async (_caso, body) => {
       await http()
@@ -293,6 +316,24 @@ describe('Ingredientes (e2e)', () => {
         .set(auth(adminToken))
         .send({ name: 'leche' })
         .expect(409);
+    });
+
+    it('cambia el tipo y rechaza uno que no existe', async () => {
+      const kiwi = await findByName('Kiwi dorado');
+
+      const res = await http()
+        .patch(`/ingredients/${kiwi.id}`)
+        .set(auth(adminToken))
+        .send({ type: 'FRESH' })
+        .expect(200);
+      await http()
+        .patch(`/ingredients/${kiwi.id}`)
+        .set(auth(adminToken))
+        .send({ type: 'SNACKS' })
+        .expect(400);
+
+      expect(res.body.type).toBe('FRESH');
+      expect(await findByName('Kiwi dorado')).toMatchObject({ type: 'FRESH' });
     });
 
     it('responde 400 con un valor fuera de rango y 404 si no existe', async () => {

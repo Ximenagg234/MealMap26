@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 // Clase solo para documentar en Swagger la forma de la respuesta.
 export class IngredientResponse {
@@ -46,4 +47,7 @@ export class IngredientResponse {
     description: 'Peso aproximado de una unidad (g); null si no aplica',
   })
   gramsPerUnit: number | null;
+
+  @ApiProperty({ enum: IngredientType, example: IngredientType.PROTEIN })
+  type: IngredientType;
 }

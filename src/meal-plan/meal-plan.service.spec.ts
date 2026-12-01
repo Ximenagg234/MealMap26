@@ -8,6 +8,7 @@ import { User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { MealPlanEntry } from './entities/meal-plan-entry.entity.js';
 import { MealPlan } from './entities/meal-plan.entity.js';
+import { ShoppingCheck } from './entities/shopping-check.entity.js';
 import { MealType } from './enums/meal-type.enum.js';
 import { MealPlanService } from './meal-plan.service.js';
 
@@ -28,6 +29,13 @@ describe('MealPlanService', () => {
     manager: { transaction: vi.fn() },
   };
   const entries = { find: vi.fn() };
+  const checks = {
+    findBy: vi.fn(),
+    existsBy: vi.fn(),
+    delete: vi.fn(),
+    save: vi.fn(),
+    create: vi.fn(),
+  };
   const recipes = { find: vi.fn() };
   const recipeIngredients = { find: vi.fn() };
   const usersService = { findById: vi.fn() };
@@ -42,7 +50,11 @@ describe('MealPlanService', () => {
       ...overrides,
     }) as User;
 
-  const buildRecipe = (id: string, category: string, calories: number): Recipe =>
+  const buildRecipe = (
+    id: string,
+    category: string,
+    calories: number,
+  ): Recipe =>
     ({
       id,
       name: `Receta ${id}`,
@@ -76,11 +88,16 @@ describe('MealPlanService', () => {
       Array.isArray(data) ? data : { ...data, id: 'plan-1' },
     );
 
+    // Por defecto no hay nada marcado como comprado
+    checks.findBy.mockResolvedValue([]);
+    checks.create.mockImplementation((data: object) => data);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         MealPlanService,
         { provide: getRepositoryToken(MealPlan), useValue: plans },
         { provide: getRepositoryToken(MealPlanEntry), useValue: entries },
+        { provide: getRepositoryToken(ShoppingCheck), useValue: checks },
         { provide: getRepositoryToken(Recipe), useValue: recipes },
         {
           provide: getRepositoryToken(RecipeIngredient),
@@ -97,29 +114,58 @@ describe('MealPlanService', () => {
     vi.useRealTimers();
   });
 
+  // Un plan con una comida (1 porción) cuya receta usa las líneas indicadas, una de cada una
+  const givenList = (
+    lines: { ingredientId: string; name: string; unit: Unit }[],
+  ) => {
+    plans.findOneBy.mockResolvedValue({
+      id: 'plan-1',
+      weekStartDate: WEEK_START,
+    });
+    entries.find.mockResolvedValue([
+      { recipeId: 'r1', recipe: { servingSize: 1 } },
+    ]);
+    recipeIngredients.find.mockResolvedValue(
+      lines.map(({ ingredientId, name, unit }) => ({
+        recipeId: 'r1',
+        ingredientId,
+        ingredient: { name, type: 'PANTRY' },
+        unit,
+        quantity: 100,
+      })),
+    );
+  };
+
   describe('generate', () => {
     it('lanza NotFound si el usuario no existe', async () => {
       usersService.findById.mockResolvedValue(null);
 
-      await expect(service.generate('user-1')).rejects.toThrow(NotFoundException);
+      await expect(service.generate('user-1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
-    it.each(['dailyCalories', 'dailyProtein', 'dailyCarbs', 'dailyFat'] as const)(
-      'lanza BadRequest si falta la meta %s',
-      async (field) => {
-        usersService.findById.mockResolvedValue(buildUser({ [field]: null }));
+    it.each([
+      'dailyCalories',
+      'dailyProtein',
+      'dailyCarbs',
+      'dailyFat',
+    ] as const)('lanza BadRequest si falta la meta %s', async (field) => {
+      usersService.findById.mockResolvedValue(buildUser({ [field]: null }));
 
-        await expect(service.generate('user-1')).rejects.toThrow(
-          BadRequestException,
-        );
-        expect(recipes.find).not.toHaveBeenCalled();
-      },
-    );
+      await expect(service.generate('user-1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(recipes.find).not.toHaveBeenCalled();
+    });
 
     it('acepta una meta en 0 (no es lo mismo que no configurarla)', async () => {
       usersService.findById.mockResolvedValue(buildUser({ dailyFat: 0 }));
       recipes.find.mockResolvedValue(catalog());
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       entries.find.mockResolvedValue([]);
 
       await expect(service.generate('user-1')).resolves.toBeDefined();
@@ -138,7 +184,10 @@ describe('MealPlanService', () => {
     it('reemplaza el plan de la semana y guarda 28 comidas', async () => {
       usersService.findById.mockResolvedValue(buildUser());
       recipes.find.mockResolvedValue(catalog());
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       entries.find.mockResolvedValue([]);
 
       const result = await service.generate('user-1');
@@ -166,7 +215,10 @@ describe('MealPlanService', () => {
     it('usa las categorías para elegir recetas: Desayuno en el desayuno y Snack en el snack', async () => {
       usersService.findById.mockResolvedValue(buildUser());
       recipes.find.mockResolvedValue(catalog());
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       entries.find.mockResolvedValue([]);
 
       await service.generate('user-1');
@@ -176,7 +228,11 @@ describe('MealPlanService', () => {
         recipeId: string;
       }[];
       const idsOf = (type: MealType) =>
-        new Set(savedEntries.filter((e) => e.mealType === type).map((e) => e.recipeId));
+        new Set(
+          savedEntries
+            .filter((e) => e.mealType === type)
+            .map((e) => e.recipeId),
+        );
       expect(idsOf(MealType.BREAKFAST)).toEqual(new Set(['b1']));
       expect(idsOf(MealType.SNACK)).toEqual(new Set(['s1']));
     });
@@ -196,12 +252,27 @@ describe('MealPlanService', () => {
     });
 
     it('agrupa por día, ordena las comidas y suma los macros de cada día', async () => {
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       // Llegan desordenadas a propósito
       entries.find.mockResolvedValue([
-        { dayOfWeek: 1, mealType: MealType.SNACK, recipe: buildRecipe('s1', 'Snack', 200) },
-        { dayOfWeek: 1, mealType: MealType.BREAKFAST, recipe: buildRecipe('b1', 'Desayuno', 450) },
-        { dayOfWeek: 3, mealType: MealType.LUNCH, recipe: buildRecipe('m1', 'Rápido', 600) },
+        {
+          dayOfWeek: 1,
+          mealType: MealType.SNACK,
+          recipe: buildRecipe('s1', 'Snack', 200),
+        },
+        {
+          dayOfWeek: 1,
+          mealType: MealType.BREAKFAST,
+          recipe: buildRecipe('b1', 'Desayuno', 450),
+        },
+        {
+          dayOfWeek: 3,
+          mealType: MealType.LUNCH,
+          recipe: buildRecipe('m1', 'Rápido', 600),
+        },
       ]);
 
       const plan = await service.getCurrentPlan('user-1');
@@ -219,13 +290,21 @@ describe('MealPlanService', () => {
     });
 
     it('los días sin comidas quedan vacíos y con totales en 0', async () => {
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       entries.find.mockResolvedValue([]);
 
       const plan = await service.getCurrentPlan('user-1');
 
       expect(plan.days[1].meals).toEqual([]);
-      expect(plan.days[1].totals).toEqual({ calories: 0, protein: 0, carbs: 0, fat: 0 });
+      expect(plan.days[1].totals).toEqual({
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+      });
     });
   });
 
@@ -239,7 +318,10 @@ describe('MealPlanService', () => {
     });
 
     it('divide la receta entre sus porciones y suma lo de todas las comidas', async () => {
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       // r1 rinde 4 porciones y sale dos veces en el plan; r2 rinde 1 porción
       entries.find.mockResolvedValue([
         { recipeId: 'r1', recipe: { servingSize: 4 } },
@@ -248,9 +330,27 @@ describe('MealPlanService', () => {
       ]);
       const arroz = { name: 'Arroz blanco' };
       recipeIngredients.find.mockResolvedValue([
-        { recipeId: 'r1', ingredientId: 'i1', ingredient: arroz, unit: Unit.GRAMS, quantity: 600 },
-        { recipeId: 'r2', ingredientId: 'i1', ingredient: arroz, unit: Unit.GRAMS, quantity: 100 },
-        { recipeId: 'r2', ingredientId: 'i2', ingredient: { name: 'Huevo' }, unit: Unit.UNIT, quantity: 2 },
+        {
+          recipeId: 'r1',
+          ingredientId: 'i1',
+          ingredient: arroz,
+          unit: Unit.GRAMS,
+          quantity: 600,
+        },
+        {
+          recipeId: 'r2',
+          ingredientId: 'i1',
+          ingredient: arroz,
+          unit: Unit.GRAMS,
+          quantity: 100,
+        },
+        {
+          recipeId: 'r2',
+          ingredientId: 'i2',
+          ingredient: { name: 'Huevo' },
+          unit: Unit.UNIT,
+          quantity: 2,
+        },
       ]);
 
       const { weekStartDate, items } = await service.getShoppingList('user-1');
@@ -270,7 +370,10 @@ describe('MealPlanService', () => {
     });
 
     it('consulta los ingredientes una sola vez aunque se repitan recetas', async () => {
-      plans.findOneBy.mockResolvedValue({ id: 'plan-1', weekStartDate: WEEK_START });
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
       entries.find.mockResolvedValue([
         { recipeId: 'r1', recipe: { servingSize: 1 } },
         { recipeId: 'r1', recipe: { servingSize: 1 } },
@@ -281,6 +384,100 @@ describe('MealPlanService', () => {
 
       expect(recipeIngredients.find).toHaveBeenCalledTimes(1);
       expect(items).toEqual([]);
+    });
+
+    it('marca como compradas solo las líneas con marca', async () => {
+      givenList([
+        { ingredientId: 'i1', name: 'Arroz blanco', unit: Unit.GRAMS },
+        { ingredientId: 'i2', name: 'Huevo', unit: Unit.UNIT },
+      ]);
+      checks.findBy.mockResolvedValue([
+        { ingredientId: 'i1', unit: Unit.GRAMS },
+      ]);
+
+      const { items } = await service.getShoppingList('user-1');
+
+      expect(checks.findBy).toHaveBeenCalledWith({ mealPlanId: 'plan-1' });
+      expect(items.map(({ name, bought }) => [name, bought])).toEqual([
+        ['Arroz blanco', true],
+        ['Huevo', false],
+      ]);
+    });
+
+    it('un mismo ingrediente en otra unidad no hereda la marca', async () => {
+      givenList([
+        { ingredientId: 'i2', name: 'Huevo', unit: Unit.UNIT },
+        { ingredientId: 'i2', name: 'Huevo', unit: Unit.GRAMS },
+      ]);
+      checks.findBy.mockResolvedValue([
+        { ingredientId: 'i2', unit: Unit.UNIT },
+      ]);
+
+      const { items } = await service.getShoppingList('user-1');
+
+      expect(items.find((i) => i.unit === Unit.UNIT)?.bought).toBe(true);
+      expect(items.find((i) => i.unit === Unit.GRAMS)?.bought).toBe(false);
+    });
+  });
+
+  describe('setBought', () => {
+    const line = { ingredientId: 'i1', unit: Unit.GRAMS };
+    const stored = { mealPlanId: 'plan-1', ...line };
+
+    beforeEach(() =>
+      givenList([
+        { ingredientId: 'i1', name: 'Arroz blanco', unit: Unit.GRAMS },
+      ]),
+    );
+
+    it('lanza NotFound si no hay plan para la semana actual', async () => {
+      plans.findOneBy.mockResolvedValue(null);
+
+      await expect(
+        service.setBought('user-1', { ...line, bought: true }),
+      ).rejects.toThrow(NotFoundException);
+      expect(checks.save).not.toHaveBeenCalled();
+    });
+
+    it('lanza NotFound si la línea no está en la lista de compras', async () => {
+      await expect(
+        service.setBought('user-1', {
+          ingredientId: 'otro',
+          unit: Unit.GRAMS,
+          bought: true,
+        }),
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.setBought('user-1', {
+          ingredientId: 'i1',
+          unit: Unit.UNIT,
+          bought: true,
+        }),
+      ).rejects.toThrow(NotFoundException);
+      expect(checks.save).not.toHaveBeenCalled();
+    });
+
+    it('marca la línea como comprada', async () => {
+      checks.existsBy.mockResolvedValue(false);
+
+      await service.setBought('user-1', { ...line, bought: true });
+
+      expect(checks.save).toHaveBeenCalledWith(stored);
+    });
+
+    it('marcarla otra vez no guarda nada nuevo', async () => {
+      checks.existsBy.mockResolvedValue(true);
+
+      await service.setBought('user-1', { ...line, bought: true });
+
+      expect(checks.save).not.toHaveBeenCalled();
+    });
+
+    it('le quita la marca, aunque no la tuviera', async () => {
+      await service.setBought('user-1', { ...line, bought: false });
+
+      expect(checks.delete).toHaveBeenCalledWith(stored);
+      expect(checks.save).not.toHaveBeenCalled();
     });
   });
 });

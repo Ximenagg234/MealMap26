@@ -11,6 +11,7 @@ const EXPECTED_TABLES = [
   'recipe_ingredients',
   'recipes',
   'revoked_tokens',
+  'shopping_checks',
   'user_ingredients',
   'users',
 ];

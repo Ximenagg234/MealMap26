@@ -1,5 +1,6 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { decimalTransformer } from '../../common/transformers/decimal.transformer.js';
+import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 @Entity('ingredients')
 // Índice único sobre LOWER("name"), creado por la migración AddLowerNameUniqueIndexes.
@@ -53,4 +54,12 @@ export class Ingredient {
     transformer: decimalTransformer,
   })
   gramsPerUnit: number | null;
+
+  // Agrupa la lista de compras y la nevera; los ingredientes nuevos empiezan en la despensa
+  @Column({
+    type: 'enum',
+    enum: IngredientType,
+    default: IngredientType.PANTRY,
+  })
+  type: IngredientType;
 }
