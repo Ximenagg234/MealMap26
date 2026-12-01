@@ -54,7 +54,7 @@ describe('Seed (e2e)', () => {
       ingredients: { created: INGREDIENTS.length, skipped: 0 },
       recipes: { created: RECIPES.length, skipped: 0 },
       admin: { created: 1, skipped: 0 },
-      demoUser: { created: 1, skipped: 0 },
+      demoUser: { created: 1, skipped: 0, completed: 0 },
     });
     expect(await dataSource.getRepository(Category).count()).toBe(
       CATEGORIES.length,
@@ -152,10 +152,118 @@ describe('Seed (e2e)', () => {
       ingredients: { created: 0, skipped: INGREDIENTS.length },
       recipes: { created: 0, skipped: RECIPES.length },
       admin: { created: 0, skipped: 1 },
-      demoUser: { created: 0, skipped: 1 },
+      demoUser: { created: 0, skipped: 1, completed: 0 },
     });
     expect(await dataSource.getRepository(Recipe).count()).toBe(RECIPES.length);
     expect(await dataSource.getRepository(User).count()).toBe(2);
+  });
+
+  describe('usuario de demo que ya existía (registrado a mano)', () => {
+    const demoEmail = 'demo-e2e@mealmap.test';
+    const demoPassword = 'Demo-E2E-12345';
+    const runSeed = async () =>
+      (await http().post('/seed').set('x-seed-key', seedKey()).expect(201))
+        .body;
+    const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+    // Deja solo una cuenta vacía, como la que crea el registro
+    const registerEmptyDemo = async () => {
+      await dataSource.getRepository(User).delete({ email: demoEmail });
+      await http()
+        .post('/auth/register')
+        .send({ email: demoEmail, password: demoPassword })
+        .expect(201);
+      const login = await http()
+        .post('/auth/login')
+        .send({ email: demoEmail, password: demoPassword })
+        .expect(200);
+      return auth(login.body.accessToken);
+    };
+
+    const countBought = async (headers: Record<string, string>) => {
+      const list = await http()
+        .get('/meal-plan/shopping-list')
+        .set(headers)
+        .expect(200);
+      return list.body.items.filter((i: { bought: boolean }) => i.bought)
+        .length;
+    };
+
+    it('lo completa (metas, plan, nevera y compras) y una segunda llamada no cambia nada', async () => {
+      const headers = await registerEmptyDemo();
+      const before = await dataSource.getRepository(User).findOneByOrFail({
+        email: demoEmail,
+      });
+
+      const first = await runSeed();
+      expect(first.demoUser).toEqual({ created: 0, skipped: 0, completed: 1 });
+
+      const macros = await http()
+        .get('/users/me/macros')
+        .set(headers)
+        .expect(200);
+      expect(macros.body).toEqual({
+        dailyCalories: 2000,
+        dailyProtein: 150,
+        dailyCarbs: 200,
+        dailyFat: 67,
+      });
+      const plan = await http().get('/meal-plan').set(headers).expect(200);
+      expect(plan.body.days).toHaveLength(7);
+      const fridge = await http().get('/fridge').set(headers).expect(200);
+      expect(fridge.body).toHaveLength(14);
+      expect(await countBought(headers)).toBe(12);
+
+      // No toca la contraseña ni el rol
+      const after = await dataSource.getRepository(User).findOneOrFail({
+        where: { email: demoEmail },
+        select: { id: true, role: true, password: true },
+      });
+      expect(after.id).toBe(before.id);
+      expect(after.role).toBe(Role.USER);
+
+      const second = await runSeed();
+      expect(second.demoUser).toEqual({ created: 0, skipped: 1, completed: 0 });
+      const planAgain = await http().get('/meal-plan').set(headers).expect(200);
+      expect(planAgain.body.id).toBe(plan.body.id);
+      const fridgeAgain = await http().get('/fridge').set(headers).expect(200);
+      expect(fridgeAgain.body).toHaveLength(14);
+      expect(await countBought(headers)).toBe(12);
+    });
+
+    it('conserva las metas y el plan que el usuario ya tenía', async () => {
+      const headers = await registerEmptyDemo();
+      const ownGoals = {
+        dailyCalories: 1800,
+        dailyProtein: 120,
+        dailyCarbs: 180,
+        dailyFat: 50,
+      };
+      await http()
+        .patch('/users/me/macros')
+        .set(headers)
+        .send(ownGoals)
+        .expect(200);
+      const ownPlan = await http()
+        .post('/meal-plan/generate')
+        .set(headers)
+        .expect(201);
+
+      const res = await runSeed();
+      expect(res.demoUser).toEqual({ created: 0, skipped: 0, completed: 1 });
+
+      const macros = await http()
+        .get('/users/me/macros')
+        .set(headers)
+        .expect(200);
+      expect(macros.body).toEqual(ownGoals);
+      const plan = await http().get('/meal-plan').set(headers).expect(200);
+      expect(plan.body.id).toBe(ownPlan.body.id);
+      expect(plan.body.days).toHaveLength(7);
+      const fridge = await http().get('/fridge').set(headers).expect(200);
+      expect(fridge.body).toHaveLength(14);
+      expect(await countBought(headers)).toBe(12);
+    });
   });
 
   it('queda deshabilitado (403) si no hay SEED_KEY configurada', async () => {

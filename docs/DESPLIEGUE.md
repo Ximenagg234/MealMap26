@@ -46,7 +46,7 @@ Al arrancar en producción, la app **ejecuta las migraciones** y crea las tablas
    | `SEED_KEY` | Una llave larga y aleatoria. Puedes generarla con `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"` |
    | `ADMIN_EMAIL` | `admin@mealmap.com` (o el que prefieras) |
    | `ADMIN_PASSWORD` | Una contraseña fuerte (mínimo 8 caracteres) |
-   | `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` | **Opcionales.** Si las defines (Render las muestra en el mismo formulario; déjalas vacías para omitirlas), el seed crea además un usuario de demo con metas, plan semanal, nevera y compras marcadas. Si ya existe, no lo toca |
+   | `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` | **Opcionales.** Si las defines (Render las muestra en el mismo formulario; déjalas vacías para omitirlas), el seed crea además un usuario de demo con metas, plan semanal, nevera y compras marcadas. Si ya existe (por ejemplo, una cuenta vacía registrada a mano), solo le completa lo que le falta, sin borrar ni cambiar lo que ya tiene |
 
 3. Pulsa **Apply**. Render crea la base y hace el primer despliegue.
 
