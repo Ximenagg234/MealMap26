@@ -1,9 +1,11 @@
+import { IngredientType } from '../ingredients/enums/ingredient-type.enum.js';
 import { Unit } from '../recipes/enums/unit.enum.js';
 
 // Cantidad de un ingrediente que aporta UNA comida del plan (una porción de una receta)
 export interface ShoppingLine {
   ingredientId: string;
   name: string;
+  type: IngredientType;
   unit: Unit;
   quantityPerServing: number;
 }
@@ -11,6 +13,7 @@ export interface ShoppingLine {
 export interface ShoppingItem {
   ingredientId: string;
   name: string;
+  type: IngredientType;
   quantity: number; // entero, redondeado hacia arriba
   unit: Unit;
   label: string; // p. ej. "1,2 kg de pechuga de pollo"
@@ -33,9 +36,9 @@ export function buildShoppingList(lines: ShoppingLine[]): ShoppingItem[] {
   }
 
   return [...totals.values()]
-    .map(({ ingredientId, name, unit, total }) => {
+    .map(({ ingredientId, name, type, unit, total }) => {
       const quantity = roundUp(total);
-      return { ingredientId, name, quantity, unit, label: toLabel(quantity, unit, name) };
+      return { ingredientId, name, type, quantity, unit, label: toLabel(quantity, unit, name) };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }

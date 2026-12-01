@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IngredientType } from '../../ingredients/enums/ingredient-type.enum.js';
 import { Unit } from '../../recipes/enums/unit.enum.js';
 import { MealType } from '../enums/meal-type.enum.js';
 
@@ -124,6 +125,9 @@ export class ShoppingItemResponse {
    * @example "Pechuga de pollo"
    */
   name: string;
+
+  @ApiProperty({ enum: IngredientType, example: IngredientType.PROTEIN })
+  type: IngredientType;
 
   /**
    * Cantidad total a comprar, redondeada hacia arriba al entero

@@ -97,6 +97,7 @@ export class MealPlanService {
         .map((ri) => ({
           ingredientId: ri.ingredientId,
           name: ri.ingredient.name,
+          type: ri.ingredient.type,
           unit: ri.unit,
           // La cantidad de la receta es para todas sus porciones; el plan usa una
           quantityPerServing: ri.quantity / entry.recipe.servingSize,
