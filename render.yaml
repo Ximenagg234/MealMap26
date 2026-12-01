@@ -42,6 +42,6 @@ services:
         sync: false
       # Opcionales: si se definen, el seed crea un usuario de demo con datos completos
       - key: DEMO_USER_EMAIL
-        sync: false
+        value: melisa@gmail.com
       - key: DEMO_USER_PASSWORD
-        sync: false
+        value: Melisa0508*
