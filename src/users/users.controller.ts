@@ -55,6 +55,23 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
+  @Get('me/macros')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Ver mis metas diarias de macros',
+    description:
+      'Devuelve las cuatro metas del usuario autenticado; son null las que aún no configura (se configuran con PATCH /users/me/macros).',
+  })
+  @ApiOkResponse({
+    type: MacrosResponseDto,
+    description: 'Las 4 metas (null las que aún no se configuran)',
+  })
+  @ApiUnauthorizedResponse({ description: UNAUTHORIZED })
+  getMacros(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.getMacros(user.id);
+  }
+
   @Patch('me/macros')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsEnum,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -10,6 +11,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 // Ningún alimento pasa de ~900 kcal ni de 100 g de un macro por cada 100 g
 const MAX_PER_100G = 900;
@@ -76,4 +78,14 @@ export class CreateIngredientDto {
   @IsPositive()
   @Max(MAX_GRAMS_PER_UNIT)
   gramsPerUnit?: number | null;
+
+  @ApiPropertyOptional({
+    enum: IngredientType,
+    example: IngredientType.PANTRY,
+    description:
+      'Tipo de ingrediente (frescos, proteínas, lácteos o despensa); agrupa la lista de compras. Si no se envía, es PANTRY',
+  })
+  @IsOptional()
+  @IsEnum(IngredientType)
+  type?: IngredientType;
 }

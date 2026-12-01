@@ -1,9 +1,19 @@
-import { Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -20,6 +30,7 @@ import {
   ShoppingListResponse,
   WeeklyPlanResponse,
 } from './dto/meal-plan-response.dto.js';
+import { SetBoughtDto } from './dto/set-bought.dto.js';
 import { MealPlanService } from './meal-plan.service.js';
 
 const NO_PLAN_THIS_WEEK =
@@ -60,6 +71,25 @@ export class MealPlanController {
   @ApiNotFoundResponse({ description: NO_PLAN_THIS_WEEK })
   getShoppingList(@CurrentUser() user: AuthenticatedUser) {
     return this.mealPlanService.getShoppingList(user.id);
+  }
+
+  @Patch('shopping-list/bought')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Marcar o desmarcar un ingrediente como comprado',
+    description:
+      'Marca (bought: true) o desmarca (bought: false) una línea de la lista de compras de la semana actual. Una línea es un ingrediente en una unidad. Es idempotente: repetir la petición no cambia nada. Las marcas se borran al generar un plan nuevo.',
+  })
+  @ApiNoContentResponse({ description: 'La línea quedó marcada o desmarcada' })
+  @ApiBadRequestResponse({
+    description:
+      'El id no es un UUID, la unidad no es válida, bought no es booleano o se envió un campo desconocido',
+  })
+  @ApiNotFoundResponse({
+    description: `${NO_PLAN_THIS_WEEK}, o el ingrediente no está en la lista de compras`,
+  })
+  setBought(@CurrentUser() user: AuthenticatedUser, @Body() dto: SetBoughtDto) {
+    return this.mealPlanService.setBought(user.id, dto);
   }
 
   @Get()

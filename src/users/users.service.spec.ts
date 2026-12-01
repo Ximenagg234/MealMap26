@@ -98,6 +98,63 @@ describe('UsersService.updateMacros', () => {
   });
 });
 
+describe('UsersService.getMacros', () => {
+  let service: UsersService;
+
+  const usersRepository = {
+    findOneByOrFail: vi.fn(),
+  };
+
+  const storedUser = {
+    id: 'user-1',
+    email: 'ana@example.com',
+    dailyCalories: 2000,
+    dailyProtein: 150,
+    dailyCarbs: null,
+    dailyFat: null,
+  };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    usersRepository.findOneByOrFail.mockResolvedValue(storedUser);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        { provide: getRepositoryToken(User), useValue: usersRepository },
+      ],
+    }).compile();
+
+    service = moduleRef.get(UsersService);
+  });
+
+  it('busca al usuario por su id', async () => {
+    await service.getMacros('user-1');
+
+    expect(usersRepository.findOneByOrFail).toHaveBeenCalledWith({
+      id: 'user-1',
+    });
+  });
+
+  it('devuelve las 4 metas, con null en las que aún no están configuradas', async () => {
+    const result = await service.getMacros('user-1');
+
+    expect(result).toEqual({
+      dailyCalories: 2000,
+      dailyProtein: 150,
+      dailyCarbs: null,
+      dailyFat: null,
+    });
+  });
+
+  it('no expone otros datos del usuario como el email', async () => {
+    const result = await service.getMacros('user-1');
+
+    expect(result).not.toHaveProperty('email');
+    expect(result).not.toHaveProperty('id');
+  });
+});
+
 describe('UsersService: administración de roles', () => {
   let service: UsersService;
 

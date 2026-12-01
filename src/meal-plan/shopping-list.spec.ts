@@ -1,3 +1,4 @@
+import { IngredientType } from '../ingredients/enums/ingredient-type.enum.js';
 import { Unit } from '../recipes/enums/unit.enum.js';
 import { buildShoppingList, ShoppingLine } from './shopping-list.js';
 
@@ -5,9 +6,11 @@ const line = (
   name: string,
   quantityPerServing: number,
   unit: Unit = Unit.GRAMS,
+  type: IngredientType = IngredientType.PANTRY,
 ): ShoppingLine => ({
   ingredientId: `id-${name}`,
   name,
+  type,
   unit,
   quantityPerServing,
 });
@@ -27,6 +30,19 @@ describe('buildShoppingList', () => {
     expect(list.find((i) => i.name === 'Arroz blanco')?.quantity).toBe(170);
     expect(list.find((i) => i.name === 'Pechuga de pollo')?.quantity).toBe(150);
     expect(list).toHaveLength(2);
+  });
+
+  it('conserva el tipo de cada ingrediente', () => {
+    const list = buildShoppingList([
+      line('Arroz blanco', 100),
+      line('Pechuga de pollo', 150, Unit.GRAMS, IngredientType.PROTEIN),
+      line('Pechuga de pollo', 50, Unit.GRAMS, IngredientType.PROTEIN),
+    ]);
+
+    expect(list.map(({ name, type }) => [name, type])).toEqual([
+      ['Arroz blanco', IngredientType.PANTRY],
+      ['Pechuga de pollo', IngredientType.PROTEIN],
+    ]);
   });
 
   it('redondea hacia arriba al entero', () => {
@@ -75,7 +91,12 @@ describe('buildShoppingList', () => {
       line('Leche', 50, Unit.MILLILITERS),
     ]);
 
-    expect(list.map((i) => i.name)).toEqual(['Aguacate', 'Leche', 'Ñame', 'Zanahoria']);
+    expect(list.map((i) => i.name)).toEqual([
+      'Aguacate',
+      'Leche',
+      'Ñame',
+      'Zanahoria',
+    ]);
   });
 
   describe('label', () => {
@@ -101,7 +122,9 @@ describe('buildShoppingList', () => {
     });
 
     it('mililitros y litros', () => {
-      const [small] = buildShoppingList([line('Aceite de oliva', 30, Unit.MILLILITERS)]);
+      const [small] = buildShoppingList([
+        line('Aceite de oliva', 30, Unit.MILLILITERS),
+      ]);
       const [big] = buildShoppingList([line('Leche', 1500, Unit.MILLILITERS)]);
 
       expect(small.label).toBe('30 ml de aceite de oliva');
