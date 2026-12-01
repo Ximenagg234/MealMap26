@@ -24,7 +24,7 @@ export class SeedController {
   @ApiOperation({
     summary: 'Cargar los datos iniciales',
     description:
-      'Crea las categorías, los ingredientes, las recetas (con sus ingredientes y macros por porción) y el usuario admin. Es idempotente: solo crea lo que no existe y nunca sobrescribe datos.',
+      'Crea las categorías, los ingredientes, las recetas (con sus ingredientes y macros por porción) y el usuario admin. Si están DEMO_USER_EMAIL y DEMO_USER_PASSWORD, también crea un usuario de demo con metas, plan semanal, nevera y compras marcadas. Es idempotente: solo crea lo que no existe y nunca sobrescribe datos.',
   })
   @ApiCreatedResponse({
     description: 'Resumen de lo creado y de lo que ya existía',
@@ -34,6 +34,7 @@ export class SeedController {
         ingredients: { created: 77, skipped: 0 },
         recipes: { created: 81, skipped: 0 },
         admin: { created: 1, skipped: 0 },
+        demoUser: { created: 1, skipped: 0 },
       },
     },
   })

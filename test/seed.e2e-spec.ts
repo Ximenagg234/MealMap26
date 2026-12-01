@@ -18,13 +18,22 @@ describe('Seed (e2e)', () => {
   const http = () => request(app.getHttpServer());
   const seedKey = () => process.env.SEED_KEY as string;
 
-  const linesInRecipes = RECIPES.reduce((sum, r) => sum + r.ingredients.length, 0);
+  const linesInRecipes = RECIPES.reduce(
+    (sum, r) => sum + r.ingredients.length,
+    0,
+  );
 
   beforeAll(async () => {
+    // Usuario de demo del seed: valores falsos, solo para este archivo (los demás e2e
+    // llaman a /seed y no esperan este usuario)
+    process.env.DEMO_USER_EMAIL = 'demo-e2e@mealmap.test';
+    process.env.DEMO_USER_PASSWORD = 'Demo-E2E-12345';
     ({ app, dataSource } = await createTestApp());
   });
 
   afterAll(async () => {
+    delete process.env.DEMO_USER_EMAIL;
+    delete process.env.DEMO_USER_PASSWORD;
     await app.close();
   });
 
@@ -35,18 +44,28 @@ describe('Seed (e2e)', () => {
   });
 
   it('carga categorías, ingredientes, recetas y el admin', async () => {
-    const res = await http().post('/seed').set('x-seed-key', seedKey()).expect(201);
+    const res = await http()
+      .post('/seed')
+      .set('x-seed-key', seedKey())
+      .expect(201);
 
     expect(res.body).toEqual({
       categories: { created: CATEGORIES.length, skipped: 0 },
       ingredients: { created: INGREDIENTS.length, skipped: 0 },
       recipes: { created: RECIPES.length, skipped: 0 },
       admin: { created: 1, skipped: 0 },
+      demoUser: { created: 1, skipped: 0 },
     });
-    expect(await dataSource.getRepository(Category).count()).toBe(CATEGORIES.length);
-    expect(await dataSource.getRepository(Ingredient).count()).toBe(INGREDIENTS.length);
+    expect(await dataSource.getRepository(Category).count()).toBe(
+      CATEGORIES.length,
+    );
+    expect(await dataSource.getRepository(Ingredient).count()).toBe(
+      INGREDIENTS.length,
+    );
     expect(await dataSource.getRepository(Recipe).count()).toBe(RECIPES.length);
-    expect(await dataSource.getRepository(RecipeIngredient).count()).toBe(linesInRecipes);
+    expect(await dataSource.getRepository(RecipeIngredient).count()).toBe(
+      linesInRecipes,
+    );
   });
 
   it('crea el admin con rol ADMIN y la contraseña hasheada', async () => {
@@ -59,8 +78,55 @@ describe('Seed (e2e)', () => {
     expect(admin?.password).toMatch(/^\$2[aby]\$/);
     await http()
       .post('/auth/login')
-      .send({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
+      .send({
+        email: process.env.ADMIN_EMAIL,
+        password: process.env.ADMIN_PASSWORD,
+      })
       .expect(200);
+  });
+
+  it('crea el usuario de demo con metas, plan, nevera y compras marcadas', async () => {
+    const demo = await dataSource.getRepository(User).findOneByOrFail({
+      email: process.env.DEMO_USER_EMAIL,
+    });
+    expect(demo.role).toBe(Role.USER);
+
+    const login = await http()
+      .post('/auth/login')
+      .send({
+        email: process.env.DEMO_USER_EMAIL,
+        password: process.env.DEMO_USER_PASSWORD,
+      })
+      .expect(200);
+    const auth = { Authorization: `Bearer ${login.body.accessToken}` };
+
+    const macros = await http().get('/users/me/macros').set(auth).expect(200);
+    expect(macros.body).toEqual({
+      dailyCalories: 2000,
+      dailyProtein: 150,
+      dailyCarbs: 200,
+      dailyFat: 67,
+    });
+
+    const plan = await http().get('/meal-plan').set(auth).expect(200);
+    expect(plan.body.days).toHaveLength(7);
+
+    const fridge = await http().get('/fridge').set(auth).expect(200);
+    expect(fridge.body).toHaveLength(14);
+
+    const list = await http()
+      .get('/meal-plan/shopping-list')
+      .set(auth)
+      .expect(200);
+    const bought = list.body.items.filter(
+      (item: { bought: boolean }) => item.bought,
+    );
+    expect(bought).toHaveLength(12);
+    for (const type of ['FRESH', 'PROTEIN', 'DAIRY', 'PANTRY']) {
+      expect(
+        bought.filter((item: { type: string }) => item.type === type),
+      ).toHaveLength(3);
+    }
   });
 
   it('calcula los macros por porción como números positivos', async () => {
@@ -76,16 +142,20 @@ describe('Seed (e2e)', () => {
   });
 
   it('es idempotente: una segunda llamada no crea ni duplica nada', async () => {
-    const res = await http().post('/seed').set('x-seed-key', seedKey()).expect(201);
+    const res = await http()
+      .post('/seed')
+      .set('x-seed-key', seedKey())
+      .expect(201);
 
     expect(res.body).toEqual({
       categories: { created: 0, skipped: CATEGORIES.length },
       ingredients: { created: 0, skipped: INGREDIENTS.length },
       recipes: { created: 0, skipped: RECIPES.length },
       admin: { created: 0, skipped: 1 },
+      demoUser: { created: 0, skipped: 1 },
     });
     expect(await dataSource.getRepository(Recipe).count()).toBe(RECIPES.length);
-    expect(await dataSource.getRepository(User).count()).toBe(1);
+    expect(await dataSource.getRepository(User).count()).toBe(2);
   });
 
   it('queda deshabilitado (403) si no hay SEED_KEY configurada', async () => {
