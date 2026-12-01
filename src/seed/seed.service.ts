@@ -6,7 +6,9 @@ import { Category } from '../categories/entities/category.entity.js';
 import { FridgeService } from '../fridge/fridge.service.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
 import { IngredientType } from '../ingredients/enums/ingredient-type.enum.js';
+import { MealPlan } from '../meal-plan/entities/meal-plan.entity.js';
 import { MealPlanService } from '../meal-plan/meal-plan.service.js';
+import { currentWeekStart } from '../meal-plan/week.util.js';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
 import { Recipe } from '../recipes/entities/recipe.entity.js';
 import { computeMacrosPerServing } from '../recipes/recipe-macros.js';
@@ -22,13 +24,18 @@ interface Counter {
   skipped: number;
 }
 
+// El usuario de demo suma `completed`: ya existía y se le rellenó lo que le faltaba
+interface DemoCounter extends Counter {
+  completed: number;
+}
+
 export interface SeedSummary {
   categories: Counter;
   ingredients: Counter;
   recipes: Counter;
   admin: Counter;
-  // Queda en 0/0 si no se definen DEMO_USER_EMAIL y DEMO_USER_PASSWORD
-  demoUser: Counter;
+  // Queda en 0/0/0 si no se definen DEMO_USER_EMAIL y DEMO_USER_PASSWORD
+  demoUser: DemoCounter;
 }
 
 const BCRYPT_ROUNDS = 10;
@@ -86,7 +93,7 @@ export class SeedService {
         ingredients: { created: 0, skipped: 0 },
         recipes: { created: 0, skipped: 0 },
         admin: { created: 0, skipped: 0 },
-        demoUser: { created: 0, skipped: 0 },
+        demoUser: { created: 0, skipped: 0, completed: 0 },
       };
 
       // Categorías
@@ -188,20 +195,25 @@ export class SeedService {
   }
 
   // Usuario de demo opcional: solo si están DEMO_USER_EMAIL y DEMO_USER_PASSWORD.
-  // Si ya existe no se toca (nunca se sobrescriben sus datos).
-  private async seedDemoUser(): Promise<Counter> {
+  // Si no existe se crea con todos sus datos; si ya existe (por ejemplo, registrado a mano)
+  // solo se completa lo que le falta, sin borrar ni cambiar nada de lo que ya tiene.
+  private async seedDemoUser(): Promise<DemoCounter> {
     const email = this.config
       .get<string>('DEMO_USER_EMAIL')
       ?.trim()
       .toLowerCase();
     const password = this.config.get<string>('DEMO_USER_PASSWORD');
     if (!email || !password) {
-      return { created: 0, skipped: 0 };
+      return { created: 0, skipped: 0, completed: 0 };
     }
 
     const users = this.dataSource.getRepository(User);
-    if (await users.existsBy({ email })) {
-      return { created: 0, skipped: 1 };
+    const existing = await users.findOneBy({ email });
+    if (existing) {
+      const filled = await this.completeDemoUser(existing.id);
+      return filled
+        ? { created: 0, skipped: 0, completed: 1 }
+        : { created: 0, skipped: 1, completed: 0 };
     }
 
     const user = await users.save(
@@ -211,12 +223,44 @@ export class SeedService {
         role: Role.USER,
       }),
     );
+    await this.completeDemoUser(user.id);
+    return { created: 1, skipped: 0, completed: 0 };
+  }
 
-    await this.usersService.updateMacros(user.id, DEMO_MACROS);
-    await this.mealPlanService.generate(user.id);
-    await this.fillDemoFridge(user.id);
-    await this.markDemoShoppingAsBought(user.id);
-    return { created: 1, skipped: 0 };
+  // Cada paso es independiente e idempotente. Devuelve si rellenó algo.
+  private async completeDemoUser(userId: string): Promise<boolean> {
+    let filled = false;
+
+    // Metas: solo si no tiene ninguna
+    let goals = await this.usersService.getMacros(userId);
+    if (Object.values(goals).every((value) => value == null)) {
+      goals = await this.usersService.updateMacros(userId, DEMO_MACROS);
+      filled = true;
+    }
+
+    // Plan: solo si no tiene el de esta semana y tiene las cuatro metas
+    const hasPlan = await this.dataSource
+      .getRepository(MealPlan)
+      .existsBy({ userId, weekStartDate: currentWeekStart() });
+    const hasGoals = Object.values(goals).every((value) => value != null);
+    let plannedNow = false;
+    if (!hasPlan && hasGoals) {
+      await this.mealPlanService.generate(userId);
+      plannedNow = true;
+      filled = true;
+    }
+
+    // Nevera: solo si está vacía
+    if ((await this.fridgeService.list(userId)).length === 0) {
+      await this.fillDemoFridge(userId);
+      filled = true;
+    }
+
+    // Compras: solo si hay plan y no hay ninguna línea marcada
+    if (hasPlan || plannedNow) {
+      if (await this.markDemoShoppingAsBought(userId)) filled = true;
+    }
+    return filled;
   }
 
   private async fillDemoFridge(userId: string): Promise<void> {
@@ -228,9 +272,11 @@ export class SeedService {
     }
   }
 
-  // Marca como compradas las primeras líneas (por nombre) de cada tipo de ingrediente
-  private async markDemoShoppingAsBought(userId: string): Promise<void> {
+  // Marca como compradas las primeras líneas (por nombre) de cada tipo de ingrediente,
+  // salvo que ya haya alguna marcada. Devuelve si marcó algo.
+  private async markDemoShoppingAsBought(userId: string): Promise<boolean> {
     const { items } = await this.mealPlanService.getShoppingList(userId);
+    if (items.length === 0 || items.some((item) => item.bought)) return false;
     const sorted = [...items].sort((a, b) =>
       a.name.localeCompare(b.name, 'es'),
     );
@@ -247,6 +293,7 @@ export class SeedService {
         });
       }
     }
+    return true;
   }
 
   // Macros por porción con los valores del archivo del seed (no con los de la base,
