@@ -42,7 +42,7 @@
                 "exec": [
                   "pm.test('Responde 201', () => pm.response.to.have.status(201));",
                   "pm.test('Devuelve el resumen de lo cargado', () => {",
-                  "  pm.expect(pm.response.json()).to.have.all.keys('categories', 'ingredients', 'recipes', 'admin');",
+                  "  pm.expect(pm.response.json()).to.have.all.keys('categories', 'ingredients', 'recipes', 'admin', 'demoUser');",
                   "});"
                 ]
               }
