@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
+import { IngredientType } from '../src/ingredients/enums/ingredient-type.enum.js';
 import { MealPlanEntry } from '../src/meal-plan/entities/meal-plan-entry.entity.js';
 import { MealPlan } from '../src/meal-plan/entities/meal-plan.entity.js';
 import { MealType } from '../src/meal-plan/enums/meal-type.enum.js';
@@ -340,6 +341,20 @@ describe('Plan semanal y macros (e2e)', () => {
       const byKey = new Map(items.map((i) => [key(i.name, i.unit), i.quantity]));
       for (const row of expected) {
         expect(byKey.get(key(row.name, row.unit))).toBe(Number(row.quantity));
+      }
+    });
+
+    it('cada ítem trae el tipo de su ingrediente', async () => {
+      const res = await http().get('/meal-plan/shopping-list').set(auth(anaToken)).expect(200);
+      const items = res.body.items as { name: string; type: string }[];
+
+      const stored: { name: string; type: string }[] = await dataSource.query(
+        'SELECT name, type FROM ingredients',
+      );
+      const typeByName = new Map(stored.map((i) => [i.name, i.type]));
+      for (const item of items) {
+        expect(Object.values(IngredientType)).toContain(item.type);
+        expect(item.type).toBe(typeByName.get(item.name));
       }
     });
 
