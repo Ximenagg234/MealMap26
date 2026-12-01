@@ -18,7 +18,7 @@ Qué crea el archivo [`render.yaml`](../render.yaml) en un solo paso:
 |---|---|
 | Base de datos | PostgreSQL `mealmap-db` (plan free) |
 | Servicio web | `mealmap-api`: compila con `npm ci --include=dev && npm run build` y arranca con `npm run start:prod` |
-| Variables | `DATABASE_URL` (conectada a la base), `JWT_SECRET` (se genera sola), `NODE_ENV`, `NODE_VERSION` y las que tú escribes: `SEED_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
+| Variables | `DATABASE_URL` (conectada a la base), `JWT_SECRET` (se genera sola), `NODE_ENV`, `NODE_VERSION` y las que tú escribes: `SEED_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` y, opcionales, `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` |
 
 Al arrancar en producción, la app **ejecuta las migraciones** y crea las tablas sola: no hay que correr nada a mano en la base.
 
@@ -39,13 +39,14 @@ Al arrancar en producción, la app **ejecuta las migraciones** y crea las tablas
 
 ## Paso 3 — Crear todo con el Blueprint
 1. Elige el repositorio y la rama **`main`**. Render lee `render.yaml` y muestra lo que va a crear: la base `mealmap-db` y el servicio `mealmap-api`.
-2. Render te pide tres valores. **Anótalos**, los vas a necesitar:
+2. Render te pide tres valores (y dos más, opcionales, para el usuario de demo). **Anótalos**, los vas a necesitar:
 
    | Variable | Qué poner |
    |---|---|
    | `SEED_KEY` | Una llave larga y aleatoria. Puedes generarla con `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"` |
    | `ADMIN_EMAIL` | `admin@mealmap.com` (o el que prefieras) |
    | `ADMIN_PASSWORD` | Una contraseña fuerte (mínimo 8 caracteres) |
+   | `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` | **Opcionales.** Si las defines (Render las muestra en el mismo formulario; déjalas vacías para omitirlas), el seed crea además un usuario de demo con metas, plan semanal, nevera y compras marcadas. Si ya existe, no lo toca |
 
 3. Pulsa **Apply**. Render crea la base y hace el primer despliegue.
 
