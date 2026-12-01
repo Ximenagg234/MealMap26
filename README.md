@@ -266,7 +266,8 @@ Cómo funcionan las sugerencias:
 | PATCH | `/users/me/macros` | Actualizar las metas de macros |
 | POST | `/meal-plan/generate` | Generar el plan semanal según los macros del usuario |
 | GET | `/meal-plan` | Ver el plan semanal actual |
-| GET | `/meal-plan/shopping-list` | Lista de compras con cantidades exactas; cada ítem trae el `type` de su ingrediente |
+| GET | `/meal-plan/shopping-list` | Lista de compras con cantidades exactas; cada ítem trae el `type` de su ingrediente y si ya está comprado (`bought`) |
+| PATCH | `/meal-plan/shopping-list/bought` | Marcar o desmarcar como comprada una línea de la lista (`ingredientId`, `unit` y `bought`). Es idempotente y las marcas se borran al generar un plan nuevo |
 
 ## Autenticación y roles
 
@@ -325,7 +326,7 @@ Las pruebas de integración usan una base **separada**, `mealmap_test`, que se c
 
 En la carpeta `postman/` hay una colección lista para importar, con pruebas automáticas (aserciones) en cada petición:
 
-- `MealMap.postman_collection.json` — la colección (115 peticiones, 191 verificaciones).
+- `MealMap.postman_collection.json` — la colección (122 peticiones, 201 verificaciones).
 - `MealMap.postman_environment.json` — el entorno "MealMap - Local" con las variables.
 - `MealMap.render.postman_environment.json` — el entorno "MealMap - Render": trae `baseUrl` apuntando a la aplicación desplegada. Los datos de acceso (`seedKey`, `adminEmail` y `adminPassword`) van en blanco porque son secretos y no se suben al repositorio; se escriben una sola vez en Postman.
 

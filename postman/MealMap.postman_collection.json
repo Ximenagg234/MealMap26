@@ -5432,7 +5432,310 @@
                   "});",
                   "pm.test('Cada ingrediente trae su tipo', () => {",
                   "  list.items.forEach((item) => pm.expect(['FRESH', 'PROTEIN', 'DAIRY', 'PANTRY']).to.include(item.type));",
+                  "});",
+                  "pm.collectionVariables.set('boughtIngredientId', list.items[0].ingredientId);",
+                  "pm.collectionVariables.set('boughtUnit', list.items[0].unit);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /meal-plan/shopping-list/bought - sin token (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list/bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list",
+                "bought"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredientId\": \"{{boughtIngredientId}}\",\n  \"unit\": \"{{boughtUnit}}\",\n  \"bought\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /meal-plan/shopping-list/bought - unidad inválida (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list/bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list",
+                "bought"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredientId\": \"{{boughtIngredientId}}\",\n  \"unit\": \"kg\",\n  \"bought\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /meal-plan/shopping-list/bought - línea que no está en la lista (404)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list/bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list",
+                "bought"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredientId\": \"00000000-0000-4000-8000-000000000000\",\n  \"unit\": \"g\",\n  \"bought\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /meal-plan/shopping-list/bought - marcar una línea como comprada (204)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list/bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list",
+                "bought"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredientId\": \"{{boughtIngredientId}}\",\n  \"unit\": \"{{boughtUnit}}\",\n  \"bought\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /meal-plan/shopping-list - la línea aparece comprada (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo la línea marcada viene comprada', () => {",
+                  "  const bought = pm.response.json().items.filter((item) => item.bought);",
+                  "  pm.expect(bought).to.have.lengthOf(1);",
+                  "  pm.expect(bought[0].ingredientId).to.eql(pm.collectionVariables.get('boughtIngredientId'));",
                   "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /meal-plan/shopping-list/bought - quitar la marca (204)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/meal-plan/shopping-list/bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meal-plan",
+                "shopping-list",
+                "bought"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredientId\": \"{{boughtIngredientId}}\",\n  \"unit\": \"{{boughtUnit}}\",\n  \"bought\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -5536,6 +5839,14 @@
     },
     {
       "key": "planId",
+      "value": ""
+    },
+    {
+      "key": "boughtIngredientId",
+      "value": ""
+    },
+    {
+      "key": "boughtUnit",
       "value": ""
     }
   ]
