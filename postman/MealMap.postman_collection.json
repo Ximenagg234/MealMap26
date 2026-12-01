@@ -1957,6 +1957,58 @@
           ]
         },
         {
+          "name": "POST /ingredients - tipo inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ingredients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingredients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ingrediente con tipo inválido\",\n  \"caloriesPer100g\": 100,\n  \"proteinPer100g\": 1,\n  \"carbsPer100g\": 1,\n  \"fatPer100g\": 1,\n  \"type\": \"SNACKS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Indica que el tipo no es válido', () => pm.expect(pm.response.json().message.join(' ')).to.include('type'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "GET /ingredients/:id - ver el ingrediente A",
           "request": {
             "method": "GET",
@@ -5377,6 +5429,9 @@
                   "pm.test('Un solo renglón por ingrediente y unidad', () => {",
                   "  const keys = list.items.map((i) => i.ingredientId + '|' + i.unit);",
                   "  pm.expect(new Set(keys).size).to.eql(keys.length);",
+                  "});",
+                  "pm.test('Cada ingrediente trae su tipo', () => {",
+                  "  list.items.forEach((item) => pm.expect(['FRESH', 'PROTEIN', 'DAIRY', 'PANTRY']).to.include(item.type));",
                   "});"
                 ]
               }
