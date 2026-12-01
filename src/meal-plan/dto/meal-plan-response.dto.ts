@@ -143,6 +143,12 @@ export class ShoppingItemResponse {
    * @example "1,06 kg de pechuga de pollo"
    */
   label: string;
+
+  /**
+   * Si el usuario ya marcó esta línea como comprada
+   * @example false
+   */
+  bought: boolean;
 }
 
 export class ShoppingListResponse {

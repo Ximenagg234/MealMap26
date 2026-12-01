@@ -7,19 +7,29 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
 import { Recipe } from '../recipes/entities/recipe.entity.js';
+import { Unit } from '../recipes/enums/unit.enum.js';
 import { UsersService } from '../users/users.service.js';
 import {
   ShoppingListResponse,
   WeeklyPlanResponse,
 } from './dto/meal-plan-response.dto.js';
+import { SetBoughtDto } from './dto/set-bought.dto.js';
 import { MealPlanEntry } from './entities/meal-plan-entry.entity.js';
 import { MealPlan } from './entities/meal-plan.entity.js';
+import { ShoppingCheck } from './entities/shopping-check.entity.js';
 import { MealType } from './enums/meal-type.enum.js';
 import { generateWeeklyPlan, MacroGoals } from './meal-plan-generator.js';
-import { buildShoppingList, ShoppingLine } from './shopping-list.js';
+import {
+  buildShoppingList,
+  ShoppingItem,
+  ShoppingLine,
+} from './shopping-list.js';
 import { currentWeekStart } from './week.util.js';
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+// Una línea de la lista de compras es un ingrediente en una unidad
+const lineKey = (line: { ingredientId: string; unit: Unit }) =>
+  `${line.ingredientId}|${line.unit}`;
 // Orden en que se muestran las comidas de un día (orden de declaración del enum)
 const MEAL_ORDER = Object.values(MealType);
 
@@ -29,6 +39,8 @@ export class MealPlanService {
     @InjectRepository(MealPlan) private readonly plans: Repository<MealPlan>,
     @InjectRepository(MealPlanEntry)
     private readonly entries: Repository<MealPlanEntry>,
+    @InjectRepository(ShoppingCheck)
+    private readonly checks: Repository<ShoppingCheck>,
     @InjectRepository(Recipe) private readonly recipes: Repository<Recipe>,
     @InjectRepository(RecipeIngredient)
     private readonly recipeIngredients: Repository<RecipeIngredient>,
@@ -77,10 +89,46 @@ export class MealPlanService {
   }
 
   // Lista de compras de la semana: lo que aporta cada comida del plan (1 porción de cada receta),
-  // sumado por ingrediente
+  // sumado por ingrediente, y qué líneas ya se marcaron como compradas
   async getShoppingList(userId: string): Promise<ShoppingListResponse> {
     const plan = await this.findCurrentPlan(userId);
+    const items = await this.buildPlanShoppingList(plan);
+    const checks = await this.checks.findBy({ mealPlanId: plan.id });
+    const bought = new Set(checks.map(lineKey));
 
+    return {
+      weekStartDate: plan.weekStartDate,
+      items: items.map((item) => ({
+        ...item,
+        bought: bought.has(lineKey(item)),
+      })),
+    };
+  }
+
+  // Marca o desmarca como comprada una línea de la lista de la semana actual.
+  // Es idempotente: marcar dos veces o desmarcar una línea sin marca no cambia nada.
+  async setBought(userId: string, dto: SetBoughtDto): Promise<void> {
+    const plan = await this.findCurrentPlan(userId);
+    const items = await this.buildPlanShoppingList(plan);
+    if (!items.some((item) => lineKey(item) === lineKey(dto))) {
+      throw new NotFoundException(
+        'Ese ingrediente no está en tu lista de compras',
+      );
+    }
+
+    const line = {
+      mealPlanId: plan.id,
+      ingredientId: dto.ingredientId,
+      unit: dto.unit,
+    };
+    if (!dto.bought) {
+      await this.checks.delete(line);
+    } else if (!(await this.checks.existsBy(line))) {
+      await this.checks.save(this.checks.create(line));
+    }
+  }
+
+  private async buildPlanShoppingList(plan: MealPlan): Promise<ShoppingItem[]> {
     const entries = await this.entries.find({
       where: { mealPlanId: plan.id },
       relations: { recipe: true },
@@ -104,10 +152,7 @@ export class MealPlanService {
         })),
     );
 
-    return {
-      weekStartDate: plan.weekStartDate,
-      items: buildShoppingList(lines),
-    };
+    return buildShoppingList(lines);
   }
 
   // Plan de la semana actual, agrupado por día y con los totales de macros de cada día
