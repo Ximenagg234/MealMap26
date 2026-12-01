@@ -119,6 +119,41 @@ describe('Plan semanal y macros (e2e)', () => {
     });
   });
 
+  describe('GET /users/me/macros', () => {
+    it('responde 401 sin token', async () => {
+      await http().get('/users/me/macros').expect(401);
+    });
+
+    it('devuelve las metas guardadas del usuario', async () => {
+      const res = await http().get('/users/me/macros').set(auth(anaToken)).expect(200);
+
+      expect(res.body).toEqual(goals);
+    });
+
+    it('devuelve las 4 metas en null si el usuario aún no las configura', async () => {
+      const res = await http().get('/users/me/macros').set(auth(betoToken)).expect(200);
+
+      expect(res.body).toEqual({
+        dailyCalories: null,
+        dailyProtein: null,
+        dailyCarbs: null,
+        dailyFat: null,
+      });
+    });
+
+    it('también lo puede consultar un ADMIN, con sus propias metas', async () => {
+      const res = await http().get('/users/me/macros').set(auth(adminToken)).expect(200);
+
+      expect(res.body).not.toEqual(goals);
+    });
+
+    it('no expone otros datos del usuario', async () => {
+      const res = await http().get('/users/me/macros').set(auth(anaToken)).expect(200);
+
+      expect(Object.keys(res.body).sort()).toEqual(Object.keys(goals).sort());
+    });
+  });
+
   describe('Rutas protegidas de /meal-plan', () => {
     it.each([
       ['POST', '/meal-plan/generate'],

@@ -43,6 +43,12 @@ export class UsersService {
     await this.usersRepository.update(id, { twoFAEnabled: true });
   }
 
+  // Devuelve las cuatro metas del usuario (null las que aún no configura)
+  async getMacros(id: string): Promise<MacrosResponseDto> {
+    const user = await this.usersRepository.findOneByOrFail({ id });
+    return toMacrosResponse(user);
+  }
+
   // Actualiza solo las metas enviadas y devuelve las cuatro metas resultantes
   async updateMacros(
     id: string,
@@ -56,12 +62,7 @@ export class UsersService {
       await this.usersRepository.update(id, changes);
     }
     const user = await this.usersRepository.findOneByOrFail({ id });
-    return {
-      dailyCalories: user.dailyCalories,
-      dailyProtein: user.dailyProtein,
-      dailyCarbs: user.dailyCarbs,
-      dailyFat: user.dailyFat,
-    };
+    return toMacrosResponse(user);
   }
 
   async findAll(): Promise<UserResponseDto[]> {
@@ -100,6 +101,16 @@ export class UsersService {
   create(data: Pick<User, 'email' | 'password'>): Promise<User> {
     return this.usersRepository.save(this.usersRepository.create(data));
   }
+}
+
+// Devuelve solo las cuatro metas, sin el resto de datos del usuario
+function toMacrosResponse(user: User): MacrosResponseDto {
+  return {
+    dailyCalories: user.dailyCalories,
+    dailyProtein: user.dailyProtein,
+    dailyCarbs: user.dailyCarbs,
+    dailyFat: user.dailyFat,
+  };
 }
 
 // Arma la respuesta campo por campo para no exponer password, twoFASecret ni las metas

@@ -4799,6 +4799,38 @@
           ]
         },
         {
+          "name": "GET /users/me/macros - sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me/macros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "macros"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "PATCH /users/me/macros - sin token (401)",
           "request": {
             "method": "PATCH",
@@ -5042,6 +5074,46 @@
                   "language": "json"
                 }
               }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve las 4 metas', () => pm.expect(pm.response.json()).to.eql({ dailyCalories: 2000, dailyProtein: 150, dailyCarbs: 200, dailyFat: 67 }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /users/me/macros - devuelve las metas guardadas (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{planUserToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me/macros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "macros"
+              ]
             }
           },
           "event": [

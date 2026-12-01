@@ -57,7 +57,7 @@ El usuario tiene una "nevera virtual": una lista de ingredientes disponibles. Cu
 
 El usuario configura sus macros objetivo (por ejemplo, 2000 kcal/día y 150 g de proteína/día). La app selecciona recetas del catálogo que, combinadas, cumplan esas metas, las organiza en un plan de 7 días y calcula las cantidades totales de cada ingrediente que hay que comprar.
 
-1. El usuario configura sus macros: `PATCH /users/me/macros`
+1. El usuario configura sus macros: `PATCH /users/me/macros` (y las consulta con `GET /users/me/macros`)
 2. Genera su plan: `POST /meal-plan/generate`
 3. Consulta el plan día por día: `GET /meal-plan`
 4. Pide su lista de compras: `GET /meal-plan/shopping-list`, con los ingredientes consolidados y sus cantidades exactas.
@@ -262,6 +262,7 @@ Cómo funcionan las sugerencias:
 
 | Método | Ruta | Descripción |
 |---|---|---|
+| GET | `/users/me/macros` | Ver las metas de macros (null las que aún no se configuran) |
 | PATCH | `/users/me/macros` | Actualizar las metas de macros |
 | POST | `/meal-plan/generate` | Generar el plan semanal según los macros del usuario |
 | GET | `/meal-plan` | Ver el plan semanal actual |
@@ -324,7 +325,7 @@ Las pruebas de integración usan una base **separada**, `mealmap_test`, que se c
 
 En la carpeta `postman/` hay una colección lista para importar, con pruebas automáticas (aserciones) en cada petición:
 
-- `MealMap.postman_collection.json` — la colección (113 peticiones, 188 verificaciones).
+- `MealMap.postman_collection.json` — la colección (115 peticiones, 191 verificaciones).
 - `MealMap.postman_environment.json` — el entorno "MealMap - Local" con las variables.
 - `MealMap.render.postman_environment.json` — el entorno "MealMap - Render": trae `baseUrl` apuntando a la aplicación desplegada. Los datos de acceso (`seedKey`, `adminEmail` y `adminPassword`) van en blanco porque son secretos y no se suben al repositorio; se escriben una sola vez en Postman.
 
