@@ -11,6 +11,17 @@ import type { RecipeSeed } from './recipes.data.js';
 
 export const YEN_INGREDIENTS: IngredientSeed[] = [
   {
+    name: 'Pimienta roja en hojuelas',
+    type: T.PANTRY,
+    caloriesPer100g: 318,
+    proteinPer100g: 12,
+    carbsPer100g: 57,
+    fatPer100g: 17,
+    diet: D.VEGAN,
+    allergens: [],
+    gramsPerCup: 90,
+  },
+  {
     name: 'Mantequilla ghee',
     type: T.PANTRY,
     caloriesPer100g: 876,
@@ -369,7 +380,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Pollo en salsa de miel picante con espárragos y puré (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Saltea los espárragos en ghee y reserva.\nDora los filetes sazonados en aceite y reserva.\nEn la misma sartén cocina caldo, miel, soya, ajo, vinagre, hojuelas picantes, ghee y la maicena diluida.\nDevuelve el pollo para que absorba la salsa.\nSirve con puré de papa pasado por colador y los espárragos.',
+      'Saltea los espárragos en ghee y reserva.\nDora los filetes sazonados en aceite y reserva.\nEn la misma sartén cocina caldo, miel, soya, ajo, vinagre, pimienta roja en hojuelas, ghee y la maicena diluida.\nDevuelve el pollo para que absorba la salsa.\nSirve con puré de papa pasado por colador y los espárragos.',
     category: 'Salados',
     prepTimeMinutes: 45,
     servingSize: 3,
@@ -385,7 +396,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Salsa de soya', quantity: 30, unit: Unit.MILLILITERS },
       { ingredient: 'Ajo', quantity: 6, unit: Unit.GRAMS },
       { ingredient: 'Vinagre', quantity: 15, unit: Unit.MILLILITERS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Almidón de maíz', quantity: 5, unit: Unit.GRAMS },
       { ingredient: 'Papa', quantity: 500, unit: Unit.GRAMS },
       { ingredient: 'Sal', quantity: 5, unit: Unit.GRAMS },
@@ -422,7 +437,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Carne con papas y chimichurri (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Sazona las papas en cubos y cocina en air fryer 15 minutos a 200 °C moviéndolas.\nSella la carne en aceite y reserva.\nEn la misma sartén mezcla ghee, cebolla, especias, limón, cilantro y cebollín.\nDevuelve la carne para que se impregne.\nSirve sobre las papas con queso.',
+      'Sazona las papas en cubos y cocina en air fryer 15 minutos a 200 °C moviéndolas.\nSella la carne en aceite y reserva.\nEn la misma sartén mezcla ghee, cebolla, especias, pimienta roja en hojuelas, limón, cilantro y cebollín.\nDevuelve la carne para que se impregne.\nSirve sobre las papas con queso.',
     category: 'Salados',
     prepTimeMinutes: 40,
     servingSize: 3,
@@ -436,7 +451,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Cebolla morada', quantity: 80, unit: Unit.GRAMS },
       { ingredient: 'Jugo de limón', quantity: 20, unit: Unit.MILLILITERS },
       { ingredient: 'Cilantro', quantity: 12, unit: Unit.GRAMS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Cebollín', quantity: 15, unit: Unit.GRAMS },
       { ingredient: 'Queso mozzarella', quantity: 60, unit: Unit.GRAMS },
       { ingredient: 'Sal', quantity: 6, unit: Unit.GRAMS },
@@ -447,14 +466,18 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Miel picante (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Cocina todo a fuego bajo hasta integrar.\nEnfría y guarda en un frasco.',
+      'Cocina la miel, el vinagre, la pimienta roja en hojuelas y la salsa picante a fuego bajo hasta integrar.\nEnfría y guarda en un frasco.',
     category: 'Bases, cremas y rellenos',
     prepTimeMinutes: 10,
     servingSize: 10,
     ingredients: [
       { ingredient: 'Miel', quantity: 200, unit: Unit.GRAMS },
       { ingredient: 'Vinagre', quantity: 15, unit: Unit.MILLILITERS },
-      { ingredient: 'Pimienta cayena', quantity: 3, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 3,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Salsa tabasco', quantity: 15, unit: Unit.MILLILITERS },
     ],
   },
@@ -503,7 +526,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Sándwich de lomo con miel picante (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Sofríe la cebolla a fuego bajo y reserva.\nEn la misma sartén dora el lomo en cubos.\nMezcla yogur, napolitana, sal, páprika y ajo.\nDora el pan y arma con salsa, lomo, cebolla, queso y miel con hojuelas picantes.',
+      'Sofríe la cebolla a fuego bajo y reserva.\nEn la misma sartén dora el lomo en cubos.\nMezcla yogur, napolitana, sal, páprika y ajo.\nDora el pan y arma con salsa, lomo, cebolla, queso y miel con pimienta roja en hojuelas.',
     category: 'Salados',
     prepTimeMinutes: 30,
     servingSize: 2,
@@ -514,7 +537,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Lomo de res', quantity: 250, unit: Unit.GRAMS },
       { ingredient: 'Queso mozzarella', quantity: 60, unit: Unit.GRAMS },
       { ingredient: 'Miel', quantity: 20, unit: Unit.GRAMS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Yogur griego natural', quantity: 60, unit: Unit.GRAMS },
       { ingredient: 'Salsa napolitana', quantity: 30, unit: Unit.GRAMS },
       { ingredient: 'Páprika', quantity: 2, unit: Unit.GRAMS },
@@ -862,7 +889,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Ensalada de carne y fajitas con aderezo de cilantro (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Salpimienta el filete, séllalo y reserva.\nSofríe pimentones y cebolla en la misma sartén.\nMezcla cilantro, aceite, limón, ajo, miel, hojuelas picantes y sal.\nCorta la carne y arma la ensalada con el aderezo.',
+      'Salpimienta el filete, séllalo y reserva.\nSofríe pimentones y cebolla en la misma sartén.\nMezcla cilantro, aceite, limón, ajo, miel, pimienta roja en hojuelas y sal.\nCorta la carne y arma la ensalada con el aderezo.',
     category: 'Ensaladas',
     prepTimeMinutes: 30,
     servingSize: 2,
@@ -875,7 +902,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Jugo de limón', quantity: 20, unit: Unit.MILLILITERS },
       { ingredient: 'Ajo', quantity: 4, unit: Unit.GRAMS },
       { ingredient: 'Miel', quantity: 10, unit: Unit.GRAMS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Lechuga', quantity: 120, unit: Unit.GRAMS },
       { ingredient: 'Tomate cherry', quantity: 100, unit: Unit.GRAMS },
       { ingredient: 'Aguacate', quantity: 100, unit: Unit.GRAMS },
@@ -1016,7 +1047,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Bowl de salmón agridulce con mango (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Mezcla mango, cebolla, aguacate, cilantro y limón.\nSella el salmón y reserva.\nPrepara la salsa con ghee, ajo, soya, miel y picante y baña el salmón.\nSirve sobre arroz con la ensalada y ajonjolí.',
+      'Mezcla mango, cebolla, aguacate, cilantro y limón.\nSella el salmón y reserva.\nPrepara la salsa con ghee, ajo, soya, miel y pimienta roja en hojuelas y baña el salmón.\nSirve sobre arroz con la ensalada y ajonjolí.',
     category: 'Ensaladas',
     prepTimeMinutes: 35,
     servingSize: 2,
@@ -1032,7 +1063,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Ajo', quantity: 5, unit: Unit.GRAMS },
       { ingredient: 'Salsa de soya', quantity: 30, unit: Unit.MILLILITERS },
       { ingredient: 'Miel', quantity: 25, unit: Unit.GRAMS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
       { ingredient: 'Arroz blanco', quantity: 120, unit: Unit.GRAMS },
       { ingredient: 'Ajonjolí', quantity: 5, unit: Unit.GRAMS },
     ],
@@ -1165,7 +1200,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     name: 'Pinchos de queso asado con miel picante (al estilo Yen)',
     description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
     instructions:
-      'Ensarta cubos de queso en palillos.\nDóralos en air fryer.\nMezcla miel, páprika y picante y baña.',
+      'Ensarta cubos de queso en palillos.\nDóralos en air fryer.\nMezcla miel, páprika y pimienta roja en hojuelas y baña.',
     category: 'Salados',
     prepTimeMinutes: 20,
     servingSize: 4,
@@ -1173,7 +1208,11 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Queso campesino', quantity: 400, unit: Unit.GRAMS },
       { ingredient: 'Miel', quantity: 40, unit: Unit.GRAMS },
       { ingredient: 'Páprika', quantity: 3, unit: Unit.GRAMS },
-      { ingredient: 'Pimienta cayena', quantity: 1, unit: Unit.GRAMS },
+      {
+        ingredient: 'Pimienta roja en hojuelas',
+        quantity: 1,
+        unit: Unit.GRAMS,
+      },
     ],
   },
   {
