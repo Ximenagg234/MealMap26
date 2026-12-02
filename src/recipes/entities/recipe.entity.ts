@@ -28,6 +28,10 @@ export class Recipe {
   @Column({ type: 'text', nullable: true })
   instructions: string | null;
 
+  // Dirección https de la foto; null si no tiene
+  @Column({ type: 'text', nullable: true })
+  imageUrl: string | null;
+
   @Column({ type: 'int' })
   prepTimeMinutes: number;
 

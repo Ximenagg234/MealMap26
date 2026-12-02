@@ -11,6 +11,17 @@ import type { RecipeSeed } from './recipes.data.js';
 
 export const YEN_INGREDIENTS: IngredientSeed[] = [
   {
+    name: 'Salsa negra',
+    type: T.PANTRY,
+    caloriesPer100g: 80,
+    proteinPer100g: 1,
+    carbsPer100g: 19,
+    fatPer100g: 0,
+    diet: D.OMNIVORE,
+    allergens: [A.SOY],
+    gramsPerCup: 270,
+  },
+  {
     name: 'Pimienta roja en hojuelas',
     type: T.PANTRY,
     caloriesPer100g: 318,
@@ -976,7 +987,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
       { ingredient: 'Cebolla morada', quantity: 80, unit: Unit.GRAMS },
       { ingredient: 'Arroz integral', quantity: 280, unit: Unit.GRAMS },
       { ingredient: 'Salsa de soya', quantity: 45, unit: Unit.MILLILITERS },
-      { ingredient: 'Tocino de cerdo', quantity: 100, unit: Unit.GRAMS },
+      { ingredient: 'Chicharrón', quantity: 100, unit: Unit.GRAMS },
       { ingredient: 'Plátano maduro', quantity: 200, unit: Unit.GRAMS },
       { ingredient: 'Maíz dulce', quantity: 120, unit: Unit.GRAMS },
       { ingredient: 'Cilantro', quantity: 10, unit: Unit.GRAMS },
@@ -994,7 +1005,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     ingredients: [
       { ingredient: 'Lomo de res', quantity: 500, unit: Unit.GRAMS },
       { ingredient: 'Ajo en polvo', quantity: 3, unit: Unit.GRAMS },
-      { ingredient: 'Salsa inglesa', quantity: 20, unit: Unit.MILLILITERS },
+      { ingredient: 'Salsa negra', quantity: 20, unit: Unit.MILLILITERS },
       { ingredient: 'Aceite de oliva', quantity: 20, unit: Unit.MILLILITERS },
       { ingredient: 'Tomate', quantity: 150, unit: Unit.GRAMS },
       { ingredient: 'Zanahoria', quantity: 150, unit: Unit.GRAMS },
@@ -1106,7 +1117,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     prepTimeMinutes: 50,
     servingSize: 4,
     ingredients: [
-      { ingredient: 'Tocino de cerdo', quantity: 200, unit: Unit.GRAMS },
+      { ingredient: 'Chicharrón', quantity: 200, unit: Unit.GRAMS },
       { ingredient: 'Jugo de limón', quantity: 30, unit: Unit.MILLILITERS },
       { ingredient: 'Plátano maduro', quantity: 600, unit: Unit.GRAMS },
       { ingredient: 'Aceite vegetal', quantity: 20, unit: Unit.MILLILITERS },
@@ -1147,7 +1158,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
     prepTimeMinutes: 45,
     servingSize: 4,
     ingredients: [
-      { ingredient: 'Tocino de cerdo', quantity: 400, unit: Unit.GRAMS },
+      { ingredient: 'Chicharrón', quantity: 400, unit: Unit.GRAMS },
       { ingredient: 'Jugo de limón', quantity: 30, unit: Unit.MILLILITERS },
       { ingredient: 'Aguacate', quantity: 150, unit: Unit.GRAMS },
       { ingredient: 'Sal', quantity: 6, unit: Unit.GRAMS },

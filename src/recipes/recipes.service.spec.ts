@@ -257,6 +257,7 @@ describe('RecipesService', () => {
         name: 'Pollo simple',
         description: null,
         instructions: null,
+        imageUrl: null,
         prepTimeMinutes: 20,
         servingSize: 2,
         categoryId: 'cat-1',

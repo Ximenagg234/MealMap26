@@ -8,6 +8,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
   Max,
   MaxLength,
@@ -54,6 +55,17 @@ export class CreateRecipeDto {
   @IsString()
   @MaxLength(8000)
   instructions?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Foto.jpg',
+    description: 'Dirección https de la foto',
+  })
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(1000)
+  imageUrl?: string | null;
 
   @ApiProperty({
     example: 25,

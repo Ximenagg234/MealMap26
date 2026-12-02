@@ -40,6 +40,13 @@ export class RecipeSummaryResponse {
   })
   description: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Foto; null si no tiene',
+  })
+  imageUrl: string | null;
+
   /**
    * Tiempo de preparación en minutos
    * @example 30
@@ -132,7 +139,8 @@ export class RecipeDetailResponse extends RecipeSummaryResponse {
     type: String,
     nullable: true,
     example: '1. Sellar el pollo. 2. Cocinar con la salsa.',
-    description: 'Paso a paso de la preparación, un paso por línea; null si no tiene',
+    description:
+      'Paso a paso de la preparación, un paso por línea; null si no tiene',
   })
   instructions: string | null;
 
