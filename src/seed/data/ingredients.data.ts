@@ -4,6 +4,7 @@ import { CORE_DIETARY, NO_RESTRICTIONS } from './dietary.data.js';
 import { CUP_GRAMS } from './cup-weights.data.js';
 import { EXTRA_INGREDIENTS } from './ingredients-extra.data.js';
 import { NOTAS_INGREDIENTS } from './notas.data.js';
+import { EGO_INGREDIENTS } from './ego.data.js';
 import { PASTELERIA_INGREDIENTS } from './pasteleria.data.js';
 
 export interface IngredientSeed {
@@ -119,6 +120,7 @@ export const INGREDIENTS: IngredientSeed[] = [
   ...EXTRA_INGREDIENTS,
   ...PASTELERIA_INGREDIENTS,
   ...NOTAS_INGREDIENTS,
+  ...EGO_INGREDIENTS,
 ].map((ingredient) => ({
   ...(CORE_DIETARY[ingredient.name] ?? NO_RESTRICTIONS),
   ...(CUP_GRAMS[ingredient.name] ? { gramsPerCup: CUP_GRAMS[ingredient.name] } : {}),
