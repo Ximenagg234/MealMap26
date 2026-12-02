@@ -1,4 +1,5 @@
 import { Unit } from '../../recipes/enums/unit.enum.js';
+import { NOTAS_RECIPES } from './notas.data.js';
 import { PASTELERIA_RECIPES } from './pasteleria.data.js';
 import { EXTRA_RECIPES } from './recipes-extra.data.js';
 
@@ -1050,4 +1051,5 @@ export const RECIPES: RecipeSeed[] = [
   ...CORE_RECIPES,
   ...EXTRA_RECIPES,
   ...PASTELERIA_RECIPES,
+  ...NOTAS_RECIPES,
 ];

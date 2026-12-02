@@ -59,9 +59,11 @@ const recipe = (
   prepTimeMinutes: number,
   servingSize: number,
   ingredients: RecipeSeed['ingredients'],
+  instructions?: string,
 ): RecipeSeed => ({
   name,
   description,
+  ...(instructions ? { instructions } : {}),
   category,
   prepTimeMinutes,
   servingSize,
@@ -2426,6 +2428,7 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
       g('Almendras', 25),
       g('Fruta cristalizada', 15),
     ],
+    'Macerar desde el día anterior las uvas pasas, las ciruelas pasas, las brevas, las nueces y las almendras en vino dulce.\nCremar por 7 minutos la mantequilla con el azúcar, la ralladura, la canela, la nuez moscada, el clavo y la sal, hasta obtener un batido abundante.\nAgregar los huevos y las yemas de a uno, hasta incorporarlos totalmente.\nTamizar la harina con el polvo de hornear e incorporarla alternando con el jugo de naranja y la fruta macerada con su vino.\nVerter en moldes previamente engrasados y hornear a 170-180 °C por 1 hora y 15 minutos aprox.\nUna vez lista, retirar del horno, desmoldar y bañar con vino dulce.',
   ),
   recipe(
     'Tortas y cakes',
