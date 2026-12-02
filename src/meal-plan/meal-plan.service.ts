@@ -4,8 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { And, In, Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity.js';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
+import { buildDietFilters } from '../recipes/recipe-diet-filters.js';
 import { Recipe } from '../recipes/entities/recipe.entity.js';
 import { Unit } from '../recipes/enums/unit.enum.js';
 import { UsersService } from '../users/users.service.js';
@@ -49,12 +51,23 @@ export class MealPlanService {
 
   // Genera el plan de la semana actual. Si ya había uno, lo reemplaza.
   async generate(userId: string): Promise<WeeklyPlanResponse> {
-    const goals = await this.getGoals(userId);
+    const user = await this.findUser(userId);
+    const goals = this.goalsOf(user);
 
-    const recipes = await this.recipes.find({ relations: { category: true } });
+    // Solo entran al plan las recetas que respetan las restricciones alimentarias de la persona
+    const restrictions = buildDietFilters(
+      user.dietPreference,
+      user.avoidedAllergens,
+    );
+    const recipes = await this.recipes.find({
+      where: restrictions.length > 0 ? { id: And(...restrictions) } : {},
+      relations: { category: true },
+    });
     if (recipes.length === 0) {
       throw new BadRequestException(
-        'No hay recetas en el catálogo para armar el plan',
+        restrictions.length > 0
+          ? 'Ninguna receta del catálogo respeta tus restricciones alimentarias. Revísalas en tu perfil'
+          : 'No hay recetas en el catálogo para armar el plan',
       );
     }
 
@@ -216,10 +229,13 @@ export class MealPlanService {
   }
 
   // Metas diarias del usuario; si falta alguna no se puede armar el plan
-  private async getGoals(userId: string): Promise<MacroGoals> {
+  private async findUser(userId: string): Promise<User> {
     const user = await this.usersService.findById(userId);
     if (!user) throw new NotFoundException('Usuario no encontrado');
+    return user;
+  }
 
+  private goalsOf(user: User): MacroGoals {
     const { dailyCalories, dailyProtein, dailyCarbs, dailyFat } = user;
     if (
       dailyCalories == null ||

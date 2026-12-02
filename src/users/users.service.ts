@@ -6,6 +6,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MacrosResponseDto } from './dto/macros-response.dto.js';
+import { PreferencesResponseDto } from './dto/preferences-response.dto.js';
+import { UpdatePreferencesDto } from './dto/update-preferences.dto.js';
 import { UpdateMacrosDto } from './dto/update-macros.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { User } from './entities/user.entity.js';
@@ -65,6 +67,26 @@ export class UsersService {
     return toMacrosResponse(user);
   }
 
+  async getPreferences(id: string): Promise<PreferencesResponseDto> {
+    const user = await this.usersRepository.findOneByOrFail({ id });
+    return toPreferencesResponse(user);
+  }
+
+  // Guardar las restricciones (incluso vacías) marca la pregunta como respondida
+  async updatePreferences(
+    id: string,
+    dto: UpdatePreferencesDto,
+  ): Promise<PreferencesResponseDto> {
+    const changes = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+    await this.usersRepository.update(id, {
+      ...changes,
+      preferencesCompleted: true,
+    });
+    return this.getPreferences(id);
+  }
+
   async findAll(): Promise<UserResponseDto[]> {
     const users = await this.usersRepository.find({
       order: { createdAt: 'ASC', email: 'ASC' },
@@ -121,5 +143,13 @@ function toUserResponse(user: User): UserResponseDto {
     role: user.role,
     twoFAEnabled: user.twoFAEnabled,
     createdAt: user.createdAt,
+  };
+}
+
+function toPreferencesResponse(user: User): PreferencesResponseDto {
+  return {
+    dietPreference: user.dietPreference,
+    avoidedAllergens: user.avoidedAllergens,
+    preferencesCompleted: user.preferencesCompleted,
   };
 }

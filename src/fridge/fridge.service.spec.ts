@@ -1,3 +1,5 @@
+import { Allergen, DietType } from '../ingredients/enums/diet.enum.js';
+import { UsersService } from '../users/users.service.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -21,11 +23,30 @@ describe('FridgeService', () => {
   const ingredients = { findOneBy: vi.fn() };
   const recipeIngredients = { find: vi.fn() };
 
-  const arroz = { id: 'ing-arroz', name: 'Arroz blanco' };
+  const usersService = { getPreferences: vi.fn() };
+  const noRestrictions = {
+    dietPreference: DietType.OMNIVORE,
+    avoidedAllergens: [],
+    preferencesCompleted: true,
+  };
+
+  const arroz = {
+    id: 'ing-arroz',
+    name: 'Arroz blanco',
+    diet: DietType.VEGAN,
+    allergens: [],
+  };
+  const huevo = {
+    id: 'ing-huevo',
+    name: 'Huevo',
+    diet: DietType.VEGETARIAN,
+    allergens: [Allergen.EGG],
+  };
 
   beforeEach(async () => {
     vi.resetAllMocks();
     fridge.create.mockImplementation((data: object) => data);
+    usersService.getPreferences.mockResolvedValue(noRestrictions);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -36,6 +57,7 @@ describe('FridgeService', () => {
           provide: getRepositoryToken(RecipeIngredient),
           useValue: recipeIngredients,
         },
+        { provide: UsersService, useValue: usersService },
       ],
     }).compile();
 
@@ -163,7 +185,7 @@ describe('FridgeService', () => {
           recipeId: 'r2',
           recipe: r2,
           ingredientId: 'ing-huevo',
-          ingredient: { name: 'Huevo' },
+          ingredient: huevo,
         },
       ]);
 
@@ -176,6 +198,56 @@ describe('FridgeService', () => {
         { id: 'ing-huevo', name: 'Huevo' },
       ]);
       expect(near[1].recipe.category).toEqual(category);
+    });
+
+    it('no sugiere recetas que no respetan las restricciones de la persona', async () => {
+      fridge.findBy.mockResolvedValue([{ ingredientId: 'ing-arroz' }]);
+      const macros = {
+        prepTimeMinutes: 5,
+        calories: 1,
+        protein: 1,
+        carbs: 1,
+        fat: 1,
+        category: { id: 'c', name: 'Rápido' },
+      };
+      const rice = { id: 'r1', name: 'Arroz solo', ...macros };
+      const eggRice = { id: 'r2', name: 'Arroz con huevo', ...macros };
+      recipeIngredients.find.mockResolvedValue([
+        {
+          recipeId: 'r1',
+          recipe: rice,
+          ingredientId: 'ing-arroz',
+          ingredient: arroz,
+        },
+        {
+          recipeId: 'r2',
+          recipe: eggRice,
+          ingredientId: 'ing-arroz',
+          ingredient: arroz,
+        },
+        {
+          recipeId: 'r2',
+          recipe: eggRice,
+          ingredientId: 'ing-huevo',
+          ingredient: huevo,
+        },
+      ]);
+      usersService.getPreferences.mockResolvedValue({
+        ...noRestrictions,
+        avoidedAllergens: [Allergen.EGG],
+      });
+
+      const result = await service.suggestions('user-1', 1);
+
+      expect(result.map((s) => s.recipe.id)).toEqual(['r1']);
+      expect(usersService.getPreferences).toHaveBeenCalledWith('user-1');
+
+      usersService.getPreferences.mockResolvedValue({
+        ...noRestrictions,
+        dietPreference: DietType.VEGAN,
+      });
+      const vegan = await service.suggestions('user-1', 1);
+      expect(vegan.map((s) => s.recipe.id)).toEqual(['r1']);
     });
 
     it('solo consulta las recetas que comparten algún ingrediente con la nevera del usuario', async () => {

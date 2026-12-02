@@ -23,6 +23,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface.js';
 import { MacrosResponseDto } from './dto/macros-response.dto.js';
+import { PreferencesResponseDto } from './dto/preferences-response.dto.js';
+import { UpdatePreferencesDto } from './dto/update-preferences.dto.js';
 import { UpdateMacrosDto } from './dto/update-macros.dto.js';
 import { UpdateRoleDto } from './dto/update-role.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
@@ -93,6 +95,41 @@ export class UsersController {
     @Body() dto: UpdateMacrosDto,
   ) {
     return this.usersService.updateMacros(user.id, dto);
+  }
+
+  @Get('me/preferences')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Ver mis restricciones alimentarias',
+    description:
+      'Devuelve la dieta y los alérgenos que evita el usuario autenticado, y si ya respondió la pregunta (preferencesCompleted).',
+  })
+  @ApiOkResponse({ type: PreferencesResponseDto })
+  @ApiUnauthorizedResponse({ description: UNAUTHORIZED })
+  getPreferences(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.getPreferences(user.id);
+  }
+
+  @Patch('me/preferences')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Guardar mis restricciones alimentarias',
+    description:
+      'Se aplican solas a las recetas sugeridas desde la nevera y al plan semanal. Guardar, incluso con un cuerpo vacío, marca la pregunta como respondida.',
+  })
+  @ApiOkResponse({ type: PreferencesResponseDto })
+  @ApiBadRequestResponse({
+    description:
+      'Dieta o alérgeno desconocidos, alérgenos repetidos o campo desconocido',
+  })
+  @ApiUnauthorizedResponse({ description: UNAUTHORIZED })
+  updatePreferences(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UpdatePreferencesDto,
+  ) {
+    return this.usersService.updatePreferences(user.id, dto);
   }
 
   @Patch(':id/role')

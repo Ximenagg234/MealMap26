@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { Allergen, DietType } from '../ingredients/enums/diet.enum.js';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
 import { Recipe } from '../recipes/entities/recipe.entity.js';
 import { Unit } from '../recipes/enums/unit.enum.js';
@@ -47,6 +48,8 @@ describe('MealPlanService', () => {
       dailyProtein: 150,
       dailyCarbs: 200,
       dailyFat: 67,
+      dietPreference: DietType.OMNIVORE,
+      avoidedAllergens: [],
       ...overrides,
     }) as User;
 
@@ -179,6 +182,50 @@ describe('MealPlanService', () => {
         BadRequestException,
       );
       expect(plans.manager.transaction).not.toHaveBeenCalled();
+    });
+
+    it('sin restricciones no limita las recetas del catálogo', async () => {
+      usersService.findById.mockResolvedValue(buildUser());
+      recipes.find.mockResolvedValue(catalog());
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
+      entries.find.mockResolvedValue([]);
+
+      await service.generate('user-1');
+
+      expect(recipes.find.mock.calls[0][0].where).toEqual({});
+    });
+
+    it('arma el plan solo con recetas que respetan las restricciones de la persona', async () => {
+      usersService.findById.mockResolvedValue(
+        buildUser({
+          dietPreference: DietType.VEGETARIAN,
+          avoidedAllergens: [Allergen.GLUTEN],
+        }),
+      );
+      recipes.find.mockResolvedValue(catalog());
+      plans.findOneBy.mockResolvedValue({
+        id: 'plan-1',
+        weekStartDate: WEEK_START,
+      });
+      entries.find.mockResolvedValue([]);
+
+      await service.generate('user-1');
+
+      expect(recipes.find.mock.calls[0][0].where.id).toBeDefined();
+    });
+
+    it('lanza BadRequest explicando que ninguna receta respeta las restricciones', async () => {
+      usersService.findById.mockResolvedValue(
+        buildUser({ dietPreference: DietType.VEGAN }),
+      );
+      recipes.find.mockResolvedValue([]);
+
+      await expect(service.generate('user-1')).rejects.toThrow(
+        'Ninguna receta del catálogo respeta tus restricciones alimentarias',
+      );
     });
 
     it('reemplaza el plan de la semana y guarda 28 comidas', async () => {

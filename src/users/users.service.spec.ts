@@ -1,3 +1,4 @@
+import { Allergen, DietType } from '../ingredients/enums/diet.enum.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -257,6 +258,58 @@ describe('UsersService: administración de roles', () => {
       ).rejects.toThrow(BadRequestException);
       expect(usersRepository.findOneBy).not.toHaveBeenCalled();
       expect(usersRepository.update).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('UsersService (restricciones alimentarias)', () => {
+  let service: UsersService;
+  const usersRepository = { update: vi.fn(), findOneByOrFail: vi.fn() };
+  const stored = {
+    id: 'user-1',
+    dietPreference: DietType.VEGETARIAN,
+    avoidedAllergens: [Allergen.GLUTEN],
+    preferencesCompleted: true,
+  };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    usersRepository.findOneByOrFail.mockResolvedValue(stored);
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        { provide: getRepositoryToken(User), useValue: usersRepository },
+      ],
+    }).compile();
+    service = moduleRef.get(UsersService);
+  });
+
+  it('devuelve las restricciones de la persona', async () => {
+    await expect(service.getPreferences('user-1')).resolves.toEqual({
+      dietPreference: DietType.VEGETARIAN,
+      avoidedAllergens: [Allergen.GLUTEN],
+      preferencesCompleted: true,
+    });
+  });
+
+  it('guarda las enviadas y marca la pregunta como respondida', async () => {
+    await service.updatePreferences('user-1', {
+      dietPreference: DietType.VEGAN,
+      avoidedAllergens: [Allergen.NUTS],
+    });
+
+    expect(usersRepository.update).toHaveBeenCalledWith('user-1', {
+      dietPreference: DietType.VEGAN,
+      avoidedAllergens: [Allergen.NUTS],
+      preferencesCompleted: true,
+    });
+  });
+
+  it('un cuerpo vacío significa "sin restricciones" y también marca la pregunta', async () => {
+    await service.updatePreferences('user-1', {});
+
+    expect(usersRepository.update).toHaveBeenCalledWith('user-1', {
+      preferencesCompleted: true,
     });
   });
 });

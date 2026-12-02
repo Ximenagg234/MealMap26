@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Allergen, DietType } from '../../ingredients/enums/diet.enum.js';
 import { Role } from '../enums/role.enum.js';
 
 @Entity('users')
@@ -39,6 +40,18 @@ export class User {
 
   @Column({ type: 'int', nullable: true })
   dailyFat: number | null;
+
+  // Restricciones alimentarias: se aplican solas a las recetas, a las sugerencias de la nevera y
+  // al plan semanal. OMNIVORE significa sin restricción de dieta.
+  @Column({ type: 'enum', enum: DietType, default: DietType.OMNIVORE })
+  dietPreference: DietType;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  avoidedAllergens: Allergen[];
+
+  // Falso hasta que la persona responde (aunque sea para decir que no tiene restricciones)
+  @Column({ default: false })
+  preferencesCompleted: boolean;
 
   @CreateDateColumn()
   createdAt: Date;

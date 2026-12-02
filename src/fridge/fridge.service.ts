@@ -4,6 +4,8 @@ import { Raw, Repository } from 'typeorm';
 import { conflictOnUniqueViolation } from '../common/database/pg-errors.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
 import { RecipeIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
+import { respectsPreferences, summarizeDiet } from '../recipes/recipe-diet.js';
+import { UsersService } from '../users/users.service.js';
 import { FridgeItemResponse } from './dto/fridge-response.dto.js';
 import { UserIngredient } from './entities/user-ingredient.entity.js';
 import {
@@ -23,6 +25,7 @@ export class FridgeService {
     private readonly ingredients: Repository<Ingredient>,
     @InjectRepository(RecipeIngredient)
     private readonly recipeIngredients: Repository<RecipeIngredient>,
+    private readonly usersService: UsersService,
   ) {}
 
   async list(userId: string): Promise<FridgeItemResponse[]> {
@@ -90,25 +93,32 @@ export class FridgeService {
       ]);
     }
 
-    const catalog: SuggestionRecipe[] = [...linesByRecipe.values()].map(
-      (recipeLines) => {
-        const { recipe } = recipeLines[0];
-        return {
-          id: recipe.id,
-          name: recipe.name,
-          prepTimeMinutes: recipe.prepTimeMinutes,
-          calories: recipe.calories,
-          protein: recipe.protein,
-          carbs: recipe.carbs,
-          fat: recipe.fat,
-          category: { id: recipe.category.id, name: recipe.category.name },
-          ingredients: recipeLines.map((line) => ({
-            id: line.ingredientId,
-            name: line.ingredient.name,
-          })),
-        };
-      },
+    // Solo se sugieren las recetas que respetan las restricciones alimentarias de la persona
+    const preferences = await this.usersService.getPreferences(userId);
+    const allowed = [...linesByRecipe.values()].filter((recipeLines) =>
+      respectsPreferences(
+        summarizeDiet(recipeLines.map((line) => line.ingredient)),
+        preferences,
+      ),
     );
+
+    const catalog: SuggestionRecipe[] = allowed.map((recipeLines) => {
+      const { recipe } = recipeLines[0];
+      return {
+        id: recipe.id,
+        name: recipe.name,
+        prepTimeMinutes: recipe.prepTimeMinutes,
+        calories: recipe.calories,
+        protein: recipe.protein,
+        carbs: recipe.carbs,
+        fat: recipe.fat,
+        category: { id: recipe.category.id, name: recipe.category.name },
+        ingredients: recipeLines.map((line) => ({
+          id: line.ingredientId,
+          name: line.ingredient.name,
+        })),
+      };
+    });
 
     return suggestRecipes(
       catalog,
