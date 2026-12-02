@@ -3,6 +3,7 @@ import { AddIngredientGramsPerUnit1791800000000 } from './1791800000000-AddIngre
 import { AddLowerNameUniqueIndexes1791900000000 } from './1791900000000-AddLowerNameUniqueIndexes.js';
 import { AddIngredientType1792000000000 } from './1792000000000-AddIngredientType.js';
 import { AddShoppingChecks1796095350217 } from './1796095350217-AddShoppingChecks.js';
+import { AddIngredientDietAndAllergens1796200000000 } from './1796200000000-AddIngredientDietAndAllergens.js';
 
 // Migraciones de TypeORM, en orden. Al crear una nueva con `npm run migration:generate`,
 // hay que importarla aquí y agregarla a la lista.
@@ -12,4 +13,5 @@ export const MIGRATIONS = [
   AddLowerNameUniqueIndexes1791900000000,
   AddIngredientType1792000000000,
   AddShoppingChecks1796095350217,
+  AddIngredientDietAndAllergens1796200000000,
 ];

@@ -141,6 +141,50 @@ describe('Seed (e2e)', () => {
     expect(recipe.servingSize).toBe(2);
   });
 
+  it('clasifica los ingredientes con su dieta y sus alérgenos', async () => {
+    const repository = dataSource.getRepository(Ingredient);
+
+    expect(await repository.findOneByOrFail({ name: 'Huevo' })).toMatchObject({
+      diet: 'VEGETARIAN',
+      allergens: ['EGG'],
+    });
+    expect(await repository.findOneByOrFail({ name: 'Camarón' })).toMatchObject(
+      { diet: 'OMNIVORE', allergens: ['SHELLFISH'] },
+    );
+    expect(
+      await repository.findOneByOrFail({ name: 'Harina de almendras' }),
+    ).toMatchObject({ diet: 'VEGAN', allergens: ['NUTS'] });
+  });
+
+  it('clasifica los ingredientes que existían sin clasificar, sin pisar los ajustados', async () => {
+    const repository = dataSource.getRepository(Ingredient);
+    // Como quedaron las filas antes de que existiera la clasificación
+    await repository.update(
+      { name: 'Huevo' },
+      { diet: 'OMNIVORE' as never, allergens: [] },
+    );
+    // Un administrador ya ajustó este ingrediente a mano
+    await repository.update(
+      { name: 'Leche' },
+      { diet: 'VEGAN' as never, allergens: [] },
+    );
+
+    await http().post('/seed').set('x-seed-key', seedKey()).expect(201);
+
+    expect(await repository.findOneByOrFail({ name: 'Huevo' })).toMatchObject({
+      diet: 'VEGETARIAN',
+      allergens: ['EGG'],
+    });
+    expect(await repository.findOneByOrFail({ name: 'Leche' })).toMatchObject({
+      diet: 'VEGAN',
+      allergens: [],
+    });
+    await repository.update(
+      { name: 'Leche' },
+      { diet: 'VEGETARIAN' as never, allergens: ['LACTOSE'] as never },
+    );
+  });
+
   it('es idempotente: una segunda llamada no crea ni duplica nada', async () => {
     const res = await http()
       .post('/seed')

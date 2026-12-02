@@ -30,10 +30,15 @@ type Macro = keyof MacroGoals;
 const MACROS: Macro[] = ['calories', 'protein', 'carbs', 'fat'];
 const DAYS_IN_WEEK = 7;
 
-// Las categorías del seed indican en qué franja encaja una receta;
-// el resto de categorías (Alto en proteína, Vegetariano, Rápido...) sirve para almuerzo y cena.
+// Las categorías del seed indican en qué franja encaja una receta; los postres y las bebidas
+// entran en la merienda. El resto (Alto en proteína, Vegetariano, Sopas, Ensaladas...) sirve
+// para almuerzo y cena.
 const BREAKFAST_CATEGORY = 'Desayuno';
-const SNACK_CATEGORY = 'Snack';
+const SNACK_CATEGORIES = new Set([
+  'Snack',
+  'Postres y repostería',
+  'Bebidas y batidos',
+]);
 
 // Orden en que se llenan las comidas de un día y qué parte de las metas diarias le toca a cada una
 const SLOTS: { mealType: MealType; share: number }[] = [
@@ -95,9 +100,10 @@ export function generateWeeklyPlan(
 // (p. ej. el admin borró los snacks), se usa todo el catálogo.
 function buildPools(recipes: PlanRecipe[]): Map<MealType, PlanRecipe[]> {
   const breakfast = recipes.filter((r) => r.category === BREAKFAST_CATEGORY);
-  const snack = recipes.filter((r) => r.category === SNACK_CATEGORY);
+  const snack = recipes.filter((r) => SNACK_CATEGORIES.has(r.category));
   const main = recipes.filter(
-    (r) => r.category !== BREAKFAST_CATEGORY && r.category !== SNACK_CATEGORY,
+    (r) =>
+      r.category !== BREAKFAST_CATEGORY && !SNACK_CATEGORIES.has(r.category),
   );
   const orAll = (pool: PlanRecipe[]) => (pool.length > 0 ? pool : recipes);
 
@@ -141,7 +147,8 @@ function pickBest(
     let score = (timesUsed.get(recipe.id) ?? 0) * REPEAT_PENALTY;
     for (const macro of MACROS) {
       // Error relativo a la meta diaria, para que calorías y gramos pesen parecido
-      score += Math.abs(recipe[macro] - target[macro]) / Math.max(goals[macro], 1);
+      score +=
+        Math.abs(recipe[macro] - target[macro]) / Math.max(goals[macro], 1);
     }
     if (score < bestScore) {
       best = recipe;

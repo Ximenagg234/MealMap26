@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -11,6 +13,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { Allergen, DietType } from '../enums/diet.enum.js';
 import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 // Ningún alimento pasa de ~900 kcal ni de 100 g de un macro por cada 100 g
@@ -88,4 +91,26 @@ export class CreateIngredientDto {
   @IsOptional()
   @IsEnum(IngredientType)
   type?: IngredientType;
+
+  @ApiPropertyOptional({
+    enum: DietType,
+    example: DietType.VEGAN,
+    description:
+      'Para quién es apto: VEGAN, VEGETARIAN u OMNIVORE. Si no se envía, es OMNIVORE (no se supone apto)',
+  })
+  @IsOptional()
+  @IsEnum(DietType)
+  diet?: DietType;
+
+  @ApiPropertyOptional({
+    enum: Allergen,
+    isArray: true,
+    example: [Allergen.GLUTEN],
+    description: 'Alérgenos que contiene el ingrediente',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(Allergen, { each: true })
+  allergens?: Allergen[];
 }

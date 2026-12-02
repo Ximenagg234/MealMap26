@@ -1,4 +1,7 @@
 import { IngredientType } from '../../ingredients/enums/ingredient-type.enum.js';
+import { Allergen, DietType } from '../../ingredients/enums/diet.enum.js';
+import { CORE_DIETARY, NO_RESTRICTIONS } from './dietary.data.js';
+import { EXTRA_INGREDIENTS } from './ingredients-extra.data.js';
 
 export interface IngredientSeed {
   name: string;
@@ -9,10 +12,13 @@ export interface IngredientSeed {
   // Peso aproximado de una unidad; solo se usa para calcular macros de recetas en 'unidad'
   gramsPerUnit?: number;
   type: IngredientType;
+  // Los ingredientes originales los clasifica dietary.data.ts; los nuevos lo traen en su fila
+  diet?: DietType;
+  allergens?: Allergen[];
 }
 
 // Valores aproximados por 100 g (ingredientes en crudo, salvo indicación)
-export const INGREDIENTS: IngredientSeed[] = [
+const CORE_INGREDIENTS: IngredientSeed[] = [
   { name: 'Pechuga de pollo', type: IngredientType.PROTEIN, caloriesPer100g: 165, proteinPer100g: 31, carbsPer100g: 0, fatPer100g: 3.6 },
   { name: 'Carne molida de res', type: IngredientType.PROTEIN, caloriesPer100g: 176, proteinPer100g: 20, carbsPer100g: 0, fatPer100g: 10 },
   { name: 'Salmón', type: IngredientType.PROTEIN, caloriesPer100g: 208, proteinPer100g: 20, carbsPer100g: 0, fatPer100g: 13 },
@@ -101,3 +107,12 @@ export const INGREDIENTS: IngredientSeed[] = [
   { name: 'Miel', type: IngredientType.PANTRY, caloriesPer100g: 304, proteinPer100g: 0.3, carbsPer100g: 82, fatPer100g: 0 },
   { name: 'Salsa de soya', type: IngredientType.PANTRY, caloriesPer100g: 53, proteinPer100g: 8, carbsPer100g: 4.9, fatPer100g: 0.6 },
 ];
+
+// Catálogo completo con su clasificación de dieta y alérgenos
+export const INGREDIENTS: IngredientSeed[] = [
+  ...CORE_INGREDIENTS,
+  ...EXTRA_INGREDIENTS,
+].map((ingredient) => ({
+  ...(CORE_DIETARY[ingredient.name] ?? NO_RESTRICTIONS),
+  ...ingredient,
+}));

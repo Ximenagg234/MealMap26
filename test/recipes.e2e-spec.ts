@@ -19,6 +19,8 @@ interface RecipeBody {
   calories: number;
   protein: number;
   category: { id: string; name: string };
+  diet: string;
+  allergens: string[];
 }
 
 describe('Recetas (e2e)', () => {
@@ -167,6 +169,76 @@ describe('Recetas (e2e)', () => {
         expect(recipe.prepTimeMinutes).toBeLessThanOrEqual(20);
         expect(recipe.calories).toBeLessThanOrEqual(600);
         expect(recipe.protein).toBeGreaterThanOrEqual(20);
+      }
+    });
+
+    it('cada receta trae su dieta y sus alérgenos', async () => {
+      const res = await http()
+        .get('/recipes')
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(200);
+      const byName = new Map<string, RecipeBody>(
+        res.body.map((r: RecipeBody) => [r.name, r]),
+      );
+
+      // 200 g de pollo con arroz, brócoli, aceite y ajo
+      expect(byName.get('Pollo con arroz y brócoli')).toMatchObject({
+        diet: 'OMNIVORE',
+        allergens: [],
+      });
+      // Pancakes con harina de avena (gluten), huevo y leche
+      expect(byName.get('Pancakes de harina de avena y banano')).toMatchObject({
+        diet: 'VEGETARIAN',
+        allergens: ['EGG', 'GLUTEN', 'LACTOSE'],
+      });
+      expect(byName.get('Gazpacho')).toMatchObject({
+        diet: 'VEGAN',
+        allergens: [],
+      });
+    });
+
+    it('filtra por dieta: vegetariana deja fuera carnes y vegana también lácteos y huevo', async () => {
+      const get = (diet: string) =>
+        http()
+          .get('/recipes')
+          .query({ diet })
+          .set('Authorization', `Bearer ${userToken}`)
+          .expect(200);
+
+      const vegetarian: RecipeBody[] = (await get('VEGETARIAN')).body;
+      const vegan: RecipeBody[] = (await get('VEGAN')).body;
+
+      expect(vegan.length).toBeGreaterThan(10);
+      expect(vegetarian.length).toBeGreaterThan(vegan.length);
+      expect(vegetarian.every((r) => r.diet !== 'OMNIVORE')).toBe(true);
+      expect(vegan.every((r) => r.diet === 'VEGAN')).toBe(true);
+    });
+
+    it('excluye las recetas con los alérgenos indicados y se combina con la dieta', async () => {
+      const res = await http()
+        .get('/recipes')
+        .query({ excludeAllergens: 'GLUTEN,LACTOSE', diet: 'VEGETARIAN' })
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(200);
+
+      expect(res.body.length).toBeGreaterThan(0);
+      for (const recipe of res.body as RecipeBody[]) {
+        expect(recipe.diet).not.toBe('OMNIVORE');
+        expect(recipe.allergens).not.toContain('GLUTEN');
+        expect(recipe.allergens).not.toContain('LACTOSE');
+      }
+    });
+
+    it('responde 400 con una dieta o un alérgeno desconocidos', async () => {
+      for (const query of [
+        { diet: 'OMNIVORE' },
+        { excludeAllergens: 'GLUTEN,POLEN' },
+      ]) {
+        await http()
+          .get('/recipes')
+          .query(query)
+          .set('Authorization', `Bearer ${userToken}`)
+          .expect(400);
       }
     });
 

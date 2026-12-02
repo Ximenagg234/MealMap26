@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
-import { DataSource, In } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { Category } from '../categories/entities/category.entity.js';
 import { FridgeService } from '../fridge/fridge.service.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
+import { DietType } from '../ingredients/enums/diet.enum.js';
 import { IngredientType } from '../ingredients/enums/ingredient-type.enum.js';
 import { MealPlan } from '../meal-plan/entities/meal-plan.entity.js';
 import { MealPlanService } from '../meal-plan/meal-plan.service.js';
@@ -79,6 +80,23 @@ export class SeedService {
     private readonly fridgeService: FridgeService,
   ) {}
 
+  // Los ingredientes creados antes de que existieran la dieta y los alérgenos quedaron con el
+  // valor por defecto; se clasifican con los del seed, pero nunca se pisa lo que alguien ya ajustó.
+  private async classifyIfUnset(
+    manager: EntityManager,
+    ingredient: Ingredient,
+    data: IngredientSeed,
+  ): Promise<void> {
+    const untouched =
+      ingredient.diet === DietType.OMNIVORE &&
+      ingredient.allergens.length === 0;
+    const diet = data.diet ?? DietType.VEGAN;
+    const allergens = data.allergens ?? [];
+    if (!untouched || (diet === DietType.OMNIVORE && allergens.length === 0))
+      return;
+    await manager.update(Ingredient, ingredient.id, { diet, allergens });
+  }
+
   // Idempotente: crea solo lo que no existe y nunca sobrescribe datos existentes.
   async run(): Promise<SeedSummary> {
     const adminEmail = this.config
@@ -117,6 +135,7 @@ export class SeedService {
         });
         if (ingredient) {
           summary.ingredients.skipped++;
+          await this.classifyIfUnset(manager, ingredient, data);
         } else {
           ingredient = await manager.save(
             manager.create(Ingredient, {

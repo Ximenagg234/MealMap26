@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Allergen, DietType } from '../enums/diet.enum.js';
 import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 // Clase solo para documentar en Swagger la forma de la respuesta.
@@ -50,4 +51,10 @@ export class IngredientResponse {
 
   @ApiProperty({ enum: IngredientType, example: IngredientType.PROTEIN })
   type: IngredientType;
+
+  @ApiProperty({ enum: DietType, example: DietType.OMNIVORE })
+  diet: DietType;
+
+  @ApiProperty({ enum: Allergen, isArray: true, example: [Allergen.FISH] })
+  allergens: Allergen[];
 }

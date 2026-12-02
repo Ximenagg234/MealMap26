@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
+  And,
   EntityManager,
   FindOptionsWhere,
   ILike,
@@ -34,6 +35,8 @@ import {
 import { UpdateRecipeDto } from './dto/update-recipe.dto.js';
 import { RecipeIngredient } from './entities/recipe-ingredient.entity.js';
 import { Recipe } from './entities/recipe.entity.js';
+import { buildDietFilters } from './recipe-diet-filters.js';
+import { DietaryInfo, summarizeDiet } from './recipe-diet.js';
 import {
   computeMacrosPerServing,
   MacroLine,
@@ -73,12 +76,42 @@ export class RecipesService {
       where.protein = MoreThanOrEqual(query.minProtein);
     }
 
+    const dietFilters = buildDietFilters(query.diet, query.excludeAllergens);
+    if (dietFilters.length > 0) where.id = And(...dietFilters);
+
     const recipes = await this.recipes.find({
       where,
       relations: { category: true },
       order: { name: 'ASC' },
     });
-    return recipes.map((recipe) => this.toSummary(recipe));
+    const dietary = await this.dietaryOf(recipes.map((recipe) => recipe.id));
+    return recipes.map((recipe) =>
+      this.toSummary(recipe, dietary.get(recipe.id) ?? summarizeDiet([])),
+    );
+  }
+
+  // Dieta y alérgenos de varias recetas con una sola consulta
+  private async dietaryOf(
+    recipeIds: string[],
+  ): Promise<Map<string, DietaryInfo>> {
+    if (recipeIds.length === 0) return new Map();
+    const lines = await this.recipeIngredients.find({
+      where: { recipeId: In(recipeIds) },
+      relations: { ingredient: true },
+    });
+    const byRecipe = new Map<string, DietaryInfo[]>();
+    for (const line of lines) {
+      byRecipe.set(line.recipeId, [
+        ...(byRecipe.get(line.recipeId) ?? []),
+        line.ingredient,
+      ]);
+    }
+    return new Map(
+      [...byRecipe].map(([id, ingredients]) => [
+        id,
+        summarizeDiet(ingredients),
+      ]),
+    );
   }
 
   async findOne(id: string): Promise<RecipeDetailResponse> {
@@ -95,7 +128,10 @@ export class RecipesService {
     });
 
     return {
-      ...this.toSummary(recipe),
+      ...this.toSummary(
+        recipe,
+        summarizeDiet(lines.map((line) => line.ingredient)),
+      ),
       ingredients: lines.map((line) => ({
         ingredientId: line.ingredientId,
         name: line.ingredient.name,
@@ -214,7 +250,10 @@ export class RecipesService {
     }
   }
 
-  private toSummary(recipe: Recipe): RecipeSummaryResponse {
+  private toSummary(
+    recipe: Recipe,
+    dietary: DietaryInfo,
+  ): RecipeSummaryResponse {
     return {
       id: recipe.id,
       name: recipe.name,
@@ -226,6 +265,8 @@ export class RecipesService {
       carbs: recipe.carbs,
       fat: recipe.fat,
       category: { id: recipe.category.id, name: recipe.category.name },
+      diet: dietary.diet,
+      allergens: dietary.allergens,
     };
   }
 

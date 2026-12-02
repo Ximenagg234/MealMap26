@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Allergen, DietType } from '../../ingredients/enums/diet.enum.js';
 import { Unit } from '../enums/unit.enum.js';
 
 // Clases solo para documentar en Swagger la forma de las respuestas.
@@ -76,6 +77,22 @@ export class RecipeSummaryResponse {
   fat: number;
 
   category: RecipeCategoryResponse;
+
+  @ApiProperty({
+    enum: DietType,
+    example: DietType.OMNIVORE,
+    description:
+      'Dieta de la receta: la más restrictiva entre sus ingredientes (VEGAN, VEGETARIAN u OMNIVORE)',
+  })
+  diet: DietType;
+
+  @ApiProperty({
+    enum: Allergen,
+    isArray: true,
+    example: [Allergen.GLUTEN],
+    description: 'Alérgenos de todos sus ingredientes, sin repetir',
+  })
+  allergens: Allergen[];
 }
 
 export class RecipeLineResponse {

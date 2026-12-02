@@ -1,5 +1,6 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { decimalTransformer } from '../../common/transformers/decimal.transformer.js';
+import { Allergen, DietType } from '../enums/diet.enum.js';
 import { IngredientType } from '../enums/ingredient-type.enum.js';
 
 @Entity('ingredients')
@@ -62,4 +63,12 @@ export class Ingredient {
     default: IngredientType.PANTRY,
   })
   type: IngredientType;
+
+  // Para quién es apto; un ingrediente nuevo no se supone apto para nadie hasta que se indique
+  @Column({ type: 'enum', enum: DietType, default: DietType.OMNIVORE })
+  diet: DietType;
+
+  // Alérgenos que contiene (se guardan como texto para poder consultarlos con operadores de arreglo)
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  allergens: Allergen[];
 }

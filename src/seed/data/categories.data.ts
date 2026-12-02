@@ -4,4 +4,8 @@ export const CATEGORIES: string[] = [
   'Rápido',
   'Desayuno',
   'Snack',
+  'Postres y repostería',
+  'Bebidas y batidos',
+  'Sopas y cremas',
+  'Ensaladas',
 ];

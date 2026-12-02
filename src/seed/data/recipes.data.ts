@@ -1,4 +1,5 @@
 import { Unit } from '../../recipes/enums/unit.enum.js';
+import { EXTRA_RECIPES } from './recipes-extra.data.js';
 
 export interface RecipeSeed {
   name: string;
@@ -14,7 +15,7 @@ const g = (ingredient: string, quantity: number) => ({ ingredient, quantity, uni
 const ml = (ingredient: string, quantity: number) => ({ ingredient, quantity, unit: Unit.MILLILITERS });
 const u = (ingredient: string, quantity: number) => ({ ingredient, quantity, unit: Unit.UNIT });
 
-export const RECIPES: RecipeSeed[] = [
+const CORE_RECIPES: RecipeSeed[] = [
   {
     name: 'Avena con banano y mantequilla de maní',
     description: 'Avena cocida en leche con banano en rodajas y una cucharada de mantequilla de maní.',
@@ -1040,3 +1041,6 @@ export const RECIPES: RecipeSeed[] = [
     ingredients: [g('Pan integral', 40), g('Aguacate', 50), u('Limón', 0.5)],
   },
 ];
+
+// Catálogo completo: las recetas originales más las que amplían categorías y gustos
+export const RECIPES: RecipeSeed[] = [...CORE_RECIPES, ...EXTRA_RECIPES];

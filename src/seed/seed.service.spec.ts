@@ -10,15 +10,18 @@ import { Unit } from '../recipes/enums/unit.enum.js';
 import { User } from '../users/entities/user.entity.js';
 import { Role } from '../users/enums/role.enum.js';
 import { UsersService } from '../users/users.service.js';
+import { CATEGORIES } from './data/categories.data.js';
+import { INGREDIENTS } from './data/ingredients.data.js';
+import { RECIPES } from './data/recipes.data.js';
 import { SeedService } from './seed.service.js';
 
 describe('SeedService (usuario de demo)', () => {
   let service: SeedService;
 
   const baseSummary = {
-    categories: { created: 5, skipped: 0 },
-    ingredients: { created: 77, skipped: 0 },
-    recipes: { created: 81, skipped: 0 },
+    categories: { created: CATEGORIES.length, skipped: 0 },
+    ingredients: { created: INGREDIENTS.length, skipped: 0 },
+    recipes: { created: RECIPES.length, skipped: 0 },
     admin: { created: 1, skipped: 0 },
     demoUser: { created: 0, skipped: 0, completed: 0 },
   };

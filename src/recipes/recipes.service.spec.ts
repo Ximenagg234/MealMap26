@@ -8,6 +8,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { QueryFailedError } from 'typeorm';
 import { Category } from '../categories/entities/category.entity.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
+import { Allergen, DietType } from '../ingredients/enums/diet.enum.js';
 import { MealPlanEntry } from '../meal-plan/entities/meal-plan-entry.entity.js';
 import { RecipeIngredient } from './entities/recipe-ingredient.entity.js';
 import { Recipe } from './entities/recipe.entity.js';
@@ -44,7 +45,9 @@ describe('RecipesService', () => {
     carbsPer100g: 0,
     fatPer100g: 3.6,
     gramsPerUnit: null,
-  } as Ingredient;
+    diet: DietType.OMNIVORE,
+    allergens: [],
+  } as unknown as Ingredient;
   const huevo = {
     id: 'ing-huevo',
     name: 'Huevo',
@@ -53,7 +56,9 @@ describe('RecipesService', () => {
     carbsPer100g: 0.7,
     fatPer100g: 9.5,
     gramsPerUnit: 50,
-  } as Ingredient;
+    diet: DietType.VEGETARIAN,
+    allergens: [Allergen.EGG],
+  } as unknown as Ingredient;
 
   const storedRecipe = (overrides: Partial<Recipe> = {}): Recipe =>
     ({
@@ -134,6 +139,52 @@ describe('RecipesService', () => {
       ]);
     });
 
+    it('marca cada receta con su dieta y sus alérgenos', async () => {
+      recipes.find.mockResolvedValue([storedRecipe()]);
+      recipeIngredients.find.mockResolvedValue([
+        { recipeId: 'rec-1', ingredient: huevo },
+        { recipeId: 'rec-1', ingredient: pollo },
+      ]);
+
+      const [recipe] = await service.findAll({});
+
+      expect(recipe.diet).toBe(DietType.OMNIVORE);
+      expect(recipe.allergens).toEqual([Allergen.EGG]);
+    });
+
+    it('una receta sin líneas no tiene restricciones', async () => {
+      recipes.find.mockResolvedValue([storedRecipe()]);
+
+      const [recipe] = await service.findAll({});
+
+      expect(recipe).toMatchObject({ diet: DietType.VEGAN, allergens: [] });
+    });
+
+    it('filtra por dieta y por alérgenos excluidos', async () => {
+      recipes.find.mockResolvedValue([]);
+
+      await service.findAll({
+        diet: DietType.VEGAN,
+        excludeAllergens: [Allergen.GLUTEN, Allergen.LACTOSE],
+      });
+
+      const { where } = recipes.find.mock.calls[0][0];
+      expect(where.id).toBeDefined();
+      // Con una sola condición también se arma (vegetariana, sin alérgenos)
+      await service.findAll({ diet: DietType.VEGETARIAN });
+      expect(recipes.find.mock.calls[1][0].where.id).toBeDefined();
+      await service.findAll({ excludeAllergens: [Allergen.NUTS] });
+      expect(recipes.find.mock.calls[2][0].where.id).toBeDefined();
+    });
+
+    it('sin filtros de dieta no limita por id', async () => {
+      recipes.find.mockResolvedValue([]);
+
+      await service.findAll({ excludeAllergens: [] });
+
+      expect(recipes.find.mock.calls[0][0].where.id).toBeUndefined();
+    });
+
     it('arma un filtro por cada parámetro enviado', async () => {
       recipes.find.mockResolvedValue([]);
 
@@ -184,6 +235,7 @@ describe('RecipesService', () => {
           unit: Unit.GRAMS,
         },
       ]);
+      expect(detail).toMatchObject({ diet: DietType.OMNIVORE, allergens: [] });
     });
 
     it('lanza NotFound si no existe', async () => {

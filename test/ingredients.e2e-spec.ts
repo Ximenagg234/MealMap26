@@ -108,21 +108,28 @@ describe('Ingredientes (e2e)', () => {
         .set(auth(userToken))
         .expect(200);
 
-      expect(res.body).toEqual([
-        expect.objectContaining({
-          name: 'Huevo',
-          gramsPerUnit: 50,
-          caloriesPer100g: 143,
-        }),
-      ]);
+      // También encuentra "Claras de huevo": la búsqueda es por coincidencia parcial
+      expect(res.body).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: 'Huevo',
+            gramsPerUnit: 50,
+            caloriesPer100g: 143,
+          }),
+        ]),
+      );
       expect((await findByName('Pechuga de pollo')).gramsPerUnit).toBeNull();
     });
 
     it('el seed clasifica cada ingrediente por tipo (el repollo es fresco, no una proteína)', async () => {
-      expect(await findByName('Pechuga de pollo')).toMatchObject({ type: 'PROTEIN' });
+      expect(await findByName('Pechuga de pollo')).toMatchObject({
+        type: 'PROTEIN',
+      });
       expect(await findByName('Repollo')).toMatchObject({ type: 'FRESH' });
       expect(await findByName('Huevo')).toMatchObject({ type: 'DAIRY' });
-      expect(await findByName('Arroz blanco')).toMatchObject({ type: 'PANTRY' });
+      expect(await findByName('Arroz blanco')).toMatchObject({
+        type: 'PANTRY',
+      });
     });
 
     it('el seed define el tipo de todos los ingredientes', () => {
@@ -183,7 +190,39 @@ describe('Ingredientes (e2e)', () => {
         ...quinua,
         gramsPerUnit: null,
         type: 'PANTRY',
+        // Sin indicarlo no se supone apto para nadie
+        diet: 'OMNIVORE',
+        allergens: [],
       });
+    });
+
+    it('crea un ingrediente con su dieta y sus alérgenos', async () => {
+      const res = await http()
+        .post('/ingredients')
+        .set(auth(adminToken))
+        .send({
+          ...quinua,
+          name: 'Tempeh casero',
+          diet: 'VEGAN',
+          allergens: ['SOY'],
+        })
+        .expect(201);
+
+      expect(res.body).toMatchObject({ diet: 'VEGAN', allergens: ['SOY'] });
+    });
+
+    it('responde 400 con una dieta o un alérgeno que no existen o repetidos', async () => {
+      for (const extra of [
+        { diet: 'KETO' },
+        { allergens: ['POLEN'] },
+        { allergens: ['SOY', 'SOY'] },
+      ]) {
+        await http()
+          .post('/ingredients')
+          .set(auth(adminToken))
+          .send({ ...quinua, name: 'Inválido dieta', ...extra })
+          .expect(400);
+      }
     });
 
     it('crea un ingrediente con su tipo', async () => {
@@ -200,7 +239,7 @@ describe('Ingredientes (e2e)', () => {
       const res = await http()
         .post('/ingredients')
         .set(auth(adminToken))
-        .send({ ...quinua, name: 'Kiwi', gramsPerUnit: 75 })
+        .send({ ...quinua, name: 'Pitahaya', gramsPerUnit: 75 })
         .expect(201);
 
       expect(res.body.gramsPerUnit).toBe(75);
@@ -304,7 +343,7 @@ describe('Ingredientes (e2e)', () => {
     });
 
     it('renombra y responde 409 si el nombre es de otro ingrediente', async () => {
-      const kiwi = await findByName('Kiwi');
+      const kiwi = await findByName('Pitahaya');
 
       await http()
         .patch(`/ingredients/${kiwi.id}`)
