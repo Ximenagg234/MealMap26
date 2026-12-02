@@ -1,6 +1,7 @@
 import { computeMacrosPerServing } from '../../recipes/recipe-macros.js';
 import { Unit } from '../../recipes/enums/unit.enum.js';
 import { CATEGORIES } from './categories.data.js';
+import { CUP_GRAMS } from './cup-weights.data.js';
 import { INGREDIENTS } from './ingredients.data.js';
 import { RECIPES } from './recipes.data.js';
 
@@ -74,6 +75,16 @@ describe('datos del seed', () => {
       const macros = computeMacrosPerServing(lines, recipe.servingSize);
       expect(macros.calories, recipe.name).toBeGreaterThanOrEqual(50);
       expect(macros.calories, recipe.name).toBeLessThanOrEqual(1100);
+    }
+  });
+
+  it('el peso por taza solo se define para ingredientes que existen y con valores razonables', () => {
+    for (const [name, grams] of Object.entries(CUP_GRAMS)) {
+      expect(byName.has(name), name).toBe(true);
+      // Una taza (240 ml) de cualquier alimento pesa entre unos 20 g (hojas) y 350 g (miel)
+      expect(grams, name).toBeGreaterThanOrEqual(20);
+      expect(grams, name).toBeLessThanOrEqual(350);
+      expect(byName.get(name)?.gramsPerCup, name).toBe(grams);
     }
   });
 });

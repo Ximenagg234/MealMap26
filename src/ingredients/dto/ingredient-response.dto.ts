@@ -49,6 +49,14 @@ export class IngredientResponse {
   })
   gramsPerUnit: number | null;
 
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 120,
+    description: 'Peso de una taza (240 ml) en gramos; null si no se mide en tazas',
+  })
+  gramsPerCup: number | null;
+
   @ApiProperty({ enum: IngredientType, example: IngredientType.PROTEIN })
   type: IngredientType;
 

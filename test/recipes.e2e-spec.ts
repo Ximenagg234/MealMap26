@@ -284,7 +284,31 @@ describe('Recetas (e2e)', () => {
         name: 'Pechuga de pollo',
         quantity: 400,
         unit: Unit.GRAMS,
+        gramsPerCup: null,
       });
+    });
+
+    it('cada línea trae el peso por taza de su ingrediente para ver la receta en tazas', async () => {
+      const recipe = await dataSource
+        .getRepository(Recipe)
+        .findOneByOrFail({ name: 'Pollo con arroz y brócoli' });
+
+      const res = await http()
+        .get(`/recipes/${recipe.id}`)
+        .set(auth(userToken))
+        .expect(200);
+
+      const byName = new Map(
+        res.body.ingredients.map(
+          (l: { name: string; gramsPerCup: number | null }) => [
+            l.name,
+            l.gramsPerCup,
+          ],
+        ),
+      );
+      expect(byName.get('Arroz blanco')).toBe(190);
+      // La carne no se mide en tazas
+      expect(byName.get('Pechuga de pollo')).toBeNull();
     });
 
     it('responde 404 si no existe y 400 si el id no es un UUID', async () => {
@@ -466,6 +490,7 @@ describe('Recetas (e2e)', () => {
             name: 'Arroz blanco',
             quantity: 100,
             unit: Unit.GRAMS,
+            gramsPerCup: 190,
           },
         ]);
         expect(res.body).toMatchObject({

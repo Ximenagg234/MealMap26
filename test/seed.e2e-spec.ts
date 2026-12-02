@@ -185,6 +185,39 @@ describe('Seed (e2e)', () => {
     );
   });
 
+  it('guarda el peso por taza de los ingredientes que se miden en tazas', async () => {
+    const repository = dataSource.getRepository(Ingredient);
+
+    expect(
+      (await repository.findOneByOrFail({ name: 'Harina de trigo' }))
+        .gramsPerCup,
+    ).toBe(120);
+    expect(
+      (await repository.findOneByOrFail({ name: 'Arroz blanco' })).gramsPerCup,
+    ).toBe(190);
+    // Una taza de huevos no tiene sentido: se mide en unidades
+    expect(
+      (await repository.findOneByOrFail({ name: 'Huevo' })).gramsPerCup,
+    ).toBeNull();
+  });
+
+  it('completa el peso por taza de los que no lo tenían, sin pisar el ajustado', async () => {
+    const repository = dataSource.getRepository(Ingredient);
+    await repository.update({ name: 'Harina de trigo' }, { gramsPerCup: null });
+    await repository.update({ name: 'Azúcar' }, { gramsPerCup: 180 });
+
+    await http().post('/seed').set('x-seed-key', seedKey()).expect(201);
+
+    expect(
+      (await repository.findOneByOrFail({ name: 'Harina de trigo' }))
+        .gramsPerCup,
+    ).toBe(120);
+    expect(
+      (await repository.findOneByOrFail({ name: 'Azúcar' })).gramsPerCup,
+    ).toBe(180);
+    await repository.update({ name: 'Azúcar' }, { gramsPerCup: 200 });
+  });
+
   it('es idempotente: una segunda llamada no crea ni duplica nada', async () => {
     const res = await http()
       .post('/seed')

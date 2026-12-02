@@ -116,6 +116,15 @@ export class RecipeLineResponse {
 
   @ApiProperty({ enum: Unit, example: Unit.GRAMS })
   unit: Unit;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 120,
+    description:
+      'Peso de una taza (240 ml) de este ingrediente en gramos, para mostrar la cantidad en tazas; null si no se mide en tazas',
+  })
+  gramsPerCup: number | null;
 }
 
 export class RecipeDetailResponse extends RecipeSummaryResponse {

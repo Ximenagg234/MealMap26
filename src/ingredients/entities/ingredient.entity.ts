@@ -56,6 +56,16 @@ export class Ingredient {
   })
   gramsPerUnit: number | null;
 
+  // Peso de una taza (240 ml) del ingrediente; permite mostrar las recetas en tazas
+  @Column({
+    type: 'numeric',
+    precision: 7,
+    scale: 2,
+    nullable: true,
+    transformer: decimalTransformer,
+  })
+  gramsPerCup: number | null;
+
   // Agrupa la lista de compras y la nevera; los ingredientes nuevos empiezan en la despensa
   @Column({
     type: 'enum',

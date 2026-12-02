@@ -137,6 +137,7 @@ export class RecipesService {
         name: line.ingredient.name,
         quantity: line.quantity,
         unit: line.unit,
+        gramsPerCup: line.ingredient.gramsPerCup,
       })),
     };
   }

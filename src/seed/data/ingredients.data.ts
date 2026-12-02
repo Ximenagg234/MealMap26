@@ -1,6 +1,7 @@
 import { IngredientType } from '../../ingredients/enums/ingredient-type.enum.js';
 import { Allergen, DietType } from '../../ingredients/enums/diet.enum.js';
 import { CORE_DIETARY, NO_RESTRICTIONS } from './dietary.data.js';
+import { CUP_GRAMS } from './cup-weights.data.js';
 import { EXTRA_INGREDIENTS } from './ingredients-extra.data.js';
 
 export interface IngredientSeed {
@@ -11,6 +12,8 @@ export interface IngredientSeed {
   fatPer100g: number;
   // Peso aproximado de una unidad; solo se usa para calcular macros de recetas en 'unidad'
   gramsPerUnit?: number;
+  // Peso de una taza (240 ml); lo completa cup-weights.data.ts
+  gramsPerCup?: number;
   type: IngredientType;
   // Los ingredientes originales los clasifica dietary.data.ts; los nuevos lo traen en su fila
   diet?: DietType;
@@ -114,5 +117,6 @@ export const INGREDIENTS: IngredientSeed[] = [
   ...EXTRA_INGREDIENTS,
 ].map((ingredient) => ({
   ...(CORE_DIETARY[ingredient.name] ?? NO_RESTRICTIONS),
+  ...(CUP_GRAMS[ingredient.name] ? { gramsPerCup: CUP_GRAMS[ingredient.name] } : {}),
   ...ingredient,
 }));

@@ -19,6 +19,7 @@ import { IngredientType } from '../enums/ingredient-type.enum.js';
 // Ningún alimento pasa de ~900 kcal ni de 100 g de un macro por cada 100 g
 const MAX_PER_100G = 900;
 const MAX_GRAMS_PER_UNIT = 5000;
+const MAX_GRAMS_PER_CUP = 600;
 
 export class CreateIngredientDto {
   @ApiProperty({
@@ -81,6 +82,19 @@ export class CreateIngredientDto {
   @IsPositive()
   @Max(MAX_GRAMS_PER_UNIT)
   gramsPerUnit?: number | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    example: 120,
+    description:
+      'Peso de una taza (240 ml) del ingrediente en gramos. Permite ver las recetas en tazas; si no se envía, la receta se muestra en gramos',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(MAX_GRAMS_PER_CUP)
+  gramsPerCup?: number | null;
 
   @ApiPropertyOptional({
     enum: IngredientType,

@@ -189,11 +189,37 @@ describe('Ingredientes (e2e)', () => {
         id: expect.any(String),
         ...quinua,
         gramsPerUnit: null,
+        gramsPerCup: null,
         type: 'PANTRY',
         // Sin indicarlo no se supone apto para nadie
         diet: 'OMNIVORE',
         allergens: [],
       });
+    });
+
+    it('crea un ingrediente con su peso por taza y rechaza valores inválidos', async () => {
+      const res = await http()
+        .post('/ingredients')
+        .set(auth(adminToken))
+        .send({ ...quinua, name: 'Harina de coco', gramsPerCup: 112 })
+        .expect(201);
+      expect(res.body.gramsPerCup).toBe(112);
+      expect(
+        (
+          await http()
+            .get(`/ingredients/${res.body.id}`)
+            .set(auth(userToken))
+            .expect(200)
+        ).body.gramsPerCup,
+      ).toBe(112);
+
+      for (const gramsPerCup of [0, -5, 601, 'mucho']) {
+        await http()
+          .post('/ingredients')
+          .set(auth(adminToken))
+          .send({ ...quinua, name: 'Inválido taza', gramsPerCup })
+          .expect(400);
+      }
     });
 
     it('crea un ingrediente con su dieta y sus alérgenos', async () => {

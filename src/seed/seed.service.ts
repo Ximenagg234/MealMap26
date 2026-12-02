@@ -97,6 +97,18 @@ export class SeedService {
     await manager.update(Ingredient, ingredient.id, { diet, allergens });
   }
 
+  // El peso por taza se completa en los ingredientes que no lo tienen, sin pisar el que alguien ajustó
+  private async completeCupWeight(
+    manager: EntityManager,
+    ingredient: Ingredient,
+    data: IngredientSeed,
+  ): Promise<void> {
+    if (ingredient.gramsPerCup !== null || !data.gramsPerCup) return;
+    await manager.update(Ingredient, ingredient.id, {
+      gramsPerCup: data.gramsPerCup,
+    });
+  }
+
   // Idempotente: crea solo lo que no existe y nunca sobrescribe datos existentes.
   async run(): Promise<SeedSummary> {
     const adminEmail = this.config
@@ -136,11 +148,13 @@ export class SeedService {
         if (ingredient) {
           summary.ingredients.skipped++;
           await this.classifyIfUnset(manager, ingredient, data);
+          await this.completeCupWeight(manager, ingredient, data);
         } else {
           ingredient = await manager.save(
             manager.create(Ingredient, {
               ...data,
               gramsPerUnit: data.gramsPerUnit ?? null,
+              gramsPerCup: data.gramsPerCup ?? null,
             }),
           );
           summary.ingredients.created++;

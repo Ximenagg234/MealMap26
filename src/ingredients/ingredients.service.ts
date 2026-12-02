@@ -60,6 +60,7 @@ export class IngredientsService {
           this.ingredients.create({
             ...dto,
             gramsPerUnit: dto.gramsPerUnit ?? null,
+            gramsPerCup: dto.gramsPerCup ?? null,
           }),
         ),
       NAME_TAKEN,
