@@ -1,14 +1,9 @@
-# Blueprint de Render: crea la base de datos PostgreSQL y el servicio web de la API.
+# Blueprint de Render de la copia personal: crea el servicio web de la API. La base PostgreSQL
+# está en Neon (no vence como la gratuita de Render).
 # Guía paso a paso: docs/DESPLIEGUE.md
-databases:
-  - name: mealmap-db
-    plan: free
-    databaseName: mealmap
-    user: mealmap
-
 services:
   - type: web
-    name: mealmap-api
+    name: mealmap-personal-api
     runtime: node
     plan: free
     # @nestjs/cli y typescript son dependencias de desarrollo: hay que instalarlas para compilar
@@ -17,18 +12,18 @@ services:
     startCommand: npm run start:prod
     # Swagger UI responde 200 sin autenticación
     healthCheckPath: /api
-    # Los despliegues los dispara el pipeline de GitHub Actions (job "deploy") con el deploy hook,
-    # solo después de que las pruebas pasen. Ver docs/DESPLIEGUE.md.
-    autoDeployTrigger: off
+    # Cada push a main despliega solo
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: "24"
       - key: NODE_ENV
         value: production
+      # Cadena de conexión de Neon: Render la pide al crear el Blueprint
       - key: DATABASE_URL
-        fromDatabase:
-          name: mealmap-db
-          property: connectionString
+        sync: false
+      - key: DB_SSL
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN_SECONDS
@@ -40,8 +35,8 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      # Opcionales: si se definen, el seed crea un usuario de demo con datos completos
+      # Opcionales: el seed crea además un usuario con metas, plan, nevera y compras de ejemplo
       - key: DEMO_USER_EMAIL
-        value: melisa@gmail.com
+        sync: false
       - key: DEMO_USER_PASSWORD
-        value: Melisa0508*
+        sync: false
