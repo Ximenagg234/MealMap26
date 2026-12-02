@@ -128,6 +128,14 @@ export class RecipeLineResponse {
 }
 
 export class RecipeDetailResponse extends RecipeSummaryResponse {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '1. Sellar el pollo. 2. Cocinar con la salsa.',
+    description: 'Paso a paso de la preparación, un paso por línea; null si no tiene',
+  })
+  instructions: string | null;
+
   /** Ingredientes de la receta completa, ordenados por nombre */
   ingredients: RecipeLineResponse[];
 }

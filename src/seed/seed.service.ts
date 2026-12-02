@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
-import { DataSource, EntityManager, In } from 'typeorm';
+import { DataSource, EntityManager, In, IsNull } from 'typeorm';
 import { Category } from '../categories/entities/category.entity.js';
 import { FridgeService } from '../fridge/fridge.service.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
@@ -167,6 +167,14 @@ export class SeedService {
       for (const seed of RECIPES) {
         if (await manager.existsBy(Recipe, { name: seed.name })) {
           summary.recipes.skipped++;
+          // Los pasos se completan en recetas que no los tienen, sin pisar los que alguien editó
+          if (seed.instructions) {
+            await manager.update(
+              Recipe,
+              { name: seed.name, instructions: IsNull() },
+              { instructions: seed.instructions },
+            );
+          }
           continue;
         }
 
@@ -179,6 +187,7 @@ export class SeedService {
           manager.create(Recipe, {
             name: seed.name,
             description: seed.description,
+            instructions: seed.instructions ?? null,
             prepTimeMinutes: seed.prepTimeMinutes,
             servingSize: seed.servingSize,
             categoryId: category.id,

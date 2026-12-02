@@ -6,6 +6,7 @@ import { AddShoppingChecks1796095350217 } from './1796095350217-AddShoppingCheck
 import { AddIngredientDietAndAllergens1796200000000 } from './1796200000000-AddIngredientDietAndAllergens.js';
 import { AddUserPreferences1796300000000 } from './1796300000000-AddUserPreferences.js';
 import { AddIngredientGramsPerCup1796400000000 } from './1796400000000-AddIngredientGramsPerCup.js';
+import { AddRecipeInstructions1796500000000 } from './1796500000000-AddRecipeInstructions.js';
 
 // Migraciones de TypeORM, en orden. Al crear una nueva con `npm run migration:generate`,
 // hay que importarla aquí y agregarla a la lista.
@@ -18,4 +19,5 @@ export const MIGRATIONS = [
   AddIngredientDietAndAllergens1796200000000,
   AddUserPreferences1796300000000,
   AddIngredientGramsPerCup1796400000000,
+  AddRecipeInstructions1796500000000,
 ];

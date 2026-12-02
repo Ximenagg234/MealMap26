@@ -5,6 +5,8 @@ import { EXTRA_RECIPES } from './recipes-extra.data.js';
 export interface RecipeSeed {
   name: string;
   description: string;
+  // Paso a paso, un paso por línea
+  instructions?: string;
   category: string;
   prepTimeMinutes: number;
   // Porciones que rinde la receta completa; las cantidades son para la receta completa

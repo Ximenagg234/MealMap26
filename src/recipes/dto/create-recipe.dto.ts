@@ -43,6 +43,18 @@ export class CreateRecipeDto {
   @MaxLength(1000)
   description?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: '1. Sellar el pollo. 2. Agregar la salsa y cocinar 15 minutos.',
+    description: 'Paso a paso de la preparación, un paso por línea',
+  })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(8000)
+  instructions?: string | null;
+
   @ApiProperty({
     example: 25,
     description: 'Tiempo de preparación en minutos (1 a 600)',

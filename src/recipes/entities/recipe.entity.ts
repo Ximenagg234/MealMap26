@@ -24,6 +24,10 @@ export class Recipe {
   @Column({ type: 'text', nullable: true })
   description: string | null;
 
+  // Paso a paso de la preparación, un paso por línea
+  @Column({ type: 'text', nullable: true })
+  instructions: string | null;
+
   @Column({ type: 'int' })
   prepTimeMinutes: number;
 

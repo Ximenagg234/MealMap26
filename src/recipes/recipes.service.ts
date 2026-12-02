@@ -132,6 +132,7 @@ export class RecipesService {
         recipe,
         summarizeDiet(lines.map((line) => line.ingredient)),
       ),
+      instructions: recipe.instructions,
       ingredients: lines.map((line) => ({
         ingredientId: line.ingredientId,
         name: line.ingredient.name,
@@ -158,6 +159,7 @@ export class RecipesService {
             manager.create(Recipe, {
               name: dto.name,
               description: dto.description ?? null,
+              instructions: dto.instructions ?? null,
               prepTimeMinutes: dto.prepTimeMinutes,
               servingSize: dto.servingSize,
               categoryId: dto.categoryId,

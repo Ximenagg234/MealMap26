@@ -256,6 +256,7 @@ describe('RecipesService', () => {
       expect(manager.create).toHaveBeenCalledWith(Recipe, {
         name: 'Pollo simple',
         description: null,
+        instructions: null,
         prepTimeMinutes: 20,
         servingSize: 2,
         categoryId: 'cat-1',
