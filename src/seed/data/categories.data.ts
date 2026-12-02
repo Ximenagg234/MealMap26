@@ -8,4 +8,12 @@ export const CATEGORIES: string[] = [
   'Bebidas y batidos',
   'Sopas y cremas',
   'Ensaladas',
+  'Tortas y cakes',
+  'Cheesecakes y postres fríos',
+  'Galletas y brownies',
+  'Cupcakes y muffins',
+  'Panadería',
+  'Chocolates y trufas',
+  'Bases, cremas y rellenos',
+  'Salados',
 ];

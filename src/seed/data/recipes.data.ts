@@ -1,4 +1,5 @@
 import { Unit } from '../../recipes/enums/unit.enum.js';
+import { PASTELERIA_RECIPES } from './pasteleria.data.js';
 import { EXTRA_RECIPES } from './recipes-extra.data.js';
 
 export interface RecipeSeed {
@@ -1043,4 +1044,8 @@ const CORE_RECIPES: RecipeSeed[] = [
 ];
 
 // Catálogo completo: las recetas originales más las que amplían categorías y gustos
-export const RECIPES: RecipeSeed[] = [...CORE_RECIPES, ...EXTRA_RECIPES];
+export const RECIPES: RecipeSeed[] = [
+  ...CORE_RECIPES,
+  ...EXTRA_RECIPES,
+  ...PASTELERIA_RECIPES,
+];

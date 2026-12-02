@@ -149,4 +149,24 @@ describe('generateWeeklyPlan', () => {
 
     expect(plan).toHaveLength(28);
   });
+
+  it('la repostería profesional no entra al plan semanal', () => {
+    const pastry = ['Tortas y cakes', 'Galletas y brownies', 'Panadería'].map(
+      (category, index) => buildRecipe(`p${index}`, category, 400),
+    );
+
+    const plan = generateWeeklyPlan([...buildCatalog(), ...pastry], goals);
+
+    const used = new Set(plan.map((meal) => meal.recipeId));
+    for (const recipe of pastry) expect(used.has(recipe.id)).toBe(false);
+    expect(plan).toHaveLength(28);
+  });
+
+  it('si solo hay repostería profesional no se puede armar el plan', () => {
+    const pastry = [buildRecipe('p1', 'Cupcakes y muffins', 300)];
+
+    expect(() => generateWeeklyPlan(pastry, goals)).toThrow(
+      'No hay recetas para generar el plan',
+    );
+  });
 });

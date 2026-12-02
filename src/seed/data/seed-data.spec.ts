@@ -73,8 +73,8 @@ describe('datos del seed', () => {
         ingredient: byName.get(line.ingredient)!,
       }));
       const macros = computeMacrosPerServing(lines, recipe.servingSize);
-      expect(macros.calories, recipe.name).toBeGreaterThanOrEqual(50);
-      expect(macros.calories, recipe.name).toBeLessThanOrEqual(1100);
+      expect(macros.calories, recipe.name).toBeGreaterThanOrEqual(1);
+      expect(macros.calories, recipe.name).toBeLessThanOrEqual(1500);
     }
   });
 

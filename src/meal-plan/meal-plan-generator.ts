@@ -40,6 +40,18 @@ const SNACK_CATEGORIES = new Set([
   'Bebidas y batidos',
 ]);
 
+// La repostería profesional (tortas, cheesecakes, galletas, panes, trufas, cremas y rellenos) se
+// ve en el catálogo, pero no se arma sola en el plan: un pastel entero no es una comida del día.
+const NOT_PLANNED_CATEGORIES = new Set([
+  'Tortas y cakes',
+  'Cheesecakes y postres fríos',
+  'Galletas y brownies',
+  'Cupcakes y muffins',
+  'Panadería',
+  'Chocolates y trufas',
+  'Bases, cremas y rellenos',
+]);
+
 // Orden en que se llenan las comidas de un día y qué parte de las metas diarias le toca a cada una
 const SLOTS: { mealType: MealType; share: number }[] = [
   { mealType: MealType.BREAKFAST, share: 0.25 },
@@ -57,9 +69,12 @@ const REPEAT_PENALTY = 0.3;
 // a lo que le falta al día por cubrir, procurando no repetir recetas.
 // Es determinista: las mismas recetas y metas siempre generan el mismo plan.
 export function generateWeeklyPlan(
-  recipes: PlanRecipe[],
+  catalog: PlanRecipe[],
   goals: MacroGoals,
 ): PlannedMeal[] {
+  const recipes = catalog.filter(
+    (recipe) => !NOT_PLANNED_CATEGORIES.has(recipe.category),
+  );
   if (recipes.length === 0) {
     throw new Error('No hay recetas para generar el plan');
   }
