@@ -113,13 +113,13 @@ Las tablas se crean solas al arrancar (`synchronize` está activo mientras `NODE
 
 ### Cargar los datos iniciales
 
-`POST /seed` crea 5 categorías, 77 ingredientes, 81 recetas (con sus ingredientes y macros por porción calculados) y el usuario administrador. Es **idempotente**: puedes llamarlo varias veces sin duplicar nada ni pisar cambios.
+`POST /seed` crea 9 categorías, 180 ingredientes, 244 recetas (con sus ingredientes y macros por porción calculados) y el usuario administrador. Es **idempotente**: puedes llamarlo varias veces sin duplicar nada ni pisar cambios.
 
 ```bash
 curl -X POST http://localhost:3000/seed -H "x-seed-key: <el valor de SEED_KEY en tu .env>"
 ```
 
-**Carga automática.** En producción la API ejecuta este mismo seed sola al arrancar (cada despliegue o reinicio), así que una base nueva queda con datos sin pasos manuales. `SEED_ON_START=false` lo desactiva; en desarrollo, `SEED_ON_START=true` lo activa. Si falla, la API arranca igual y `POST /seed` permite reintentarlo.
+**Carga automática.** En producción la API ejecuta este mismo seed sola al arrancar (cada despliegue o reinicio), así que una base nueva queda con datos sin pasos manuales. `SEED_ON_START=false` lo desactiva; en desarrollo, `SEED_ON_START=true` lo activa. Si falla, la API arranca igual y `POST /seed` permite reintentarlo. Los ingredientes que ya existían sin clasificar reciben su dieta y alérgenos, sin pisar los que alguien ajustó a mano.
 
 También puedes llamarlo desde Swagger (`/api`, sección *Seed*). El administrador se crea con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de tu `.env`.
 
@@ -209,6 +209,18 @@ La documentación interactiva está en `http://localhost:3000/api` (Swagger). El
 |---|---|---|---|
 | GET | `/users` | ADMIN | Listar usuarios: `[{ id, email, role, twoFAEnabled, createdAt }]`, por fecha de registro (nunca la contraseña ni el secreto del 2FA) |
 | PATCH | `/users/:id/role` | ADMIN | Asignar el rol de otro usuario: `{ "role": "ADMIN" \| "USER" }`. 404 si no existe, 400 si el ADMIN intenta cambiar su propio rol. Enviar el rol que ya tiene responde 200 sin cambios |
+
+### Restricciones alimentarias
+
+Cada ingrediente tiene una **dieta** (`VEGAN`, `VEGETARIAN` u `OMNIVORE`) y una lista de **alérgenos** (`GLUTEN`, `LACTOSE`, `EGG`, `NUTS`, `PEANUT`, `SOY`, `FISH`, `SHELLFISH` y `SESAME`). Una receta toma la dieta más restrictiva de sus ingredientes y la unión de sus alérgenos, y ambos datos salen en cada respuesta de `/recipes`. Son valores aproximados: hay que revisar siempre la etiqueta del producto. Un ingrediente nuevo queda como `OMNIVORE`, sin suponer que es apto.
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| GET | `/recipes?diet=VEGAN\|VEGETARIAN&excludeAllergens=GLUTEN,LACTOSE` | Autenticado | Filtra el catálogo por dieta y deja fuera las recetas con esos alérgenos |
+| GET | `/users/me/preferences` | Autenticado | Dieta y alérgenos que evita la persona, y si ya respondió (`preferencesCompleted`) |
+| PATCH | `/users/me/preferences` | Autenticado | Guarda `dietPreference` y `avoidedAllergens`; un cuerpo vacío significa "sin restricciones" y marca la pregunta como respondida |
+
+Las restricciones guardadas **se aplican solas** al plan semanal (`POST /meal-plan/generate` solo usa recetas que las respetan, y responde 400 si ninguna lo hace) y a `GET /fridge/suggestions`.
 
 ### Seed (listo)
 
