@@ -10,6 +10,7 @@ import { AddRecipeInstructions1796500000000 } from './1796500000000-AddRecipeIns
 
 import { AddImagesAndRenameIngredients1796600000000 } from './1796600000000-AddImagesAndRenameIngredients.js';
 import { AddRecipePhotos1796700000000 } from './1796700000000-AddRecipePhotos.js';
+import { AddRecipeCoverPhotos1796800000000 } from './1796800000000-AddRecipeCoverPhotos.js';
 
 // Migraciones de TypeORM, en orden. Al crear una nueva con `npm run migration:generate`,
 // hay que importarla aquí y agregarla a la lista.
@@ -25,4 +26,5 @@ export const MIGRATIONS = [
   AddRecipeInstructions1796500000000,
   AddImagesAndRenameIngredients1796600000000,
   AddRecipePhotos1796700000000,
+  AddRecipeCoverPhotos1796800000000,
 ];
