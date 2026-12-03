@@ -2812,21 +2812,6 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
     ],
   ),
   recipe(
-    'Cheesecakes y postres fríos',
-    'Cheescake de frutos rojos (Trufas de coco)',
-    'Receta de pastelería: Cheescake de frutos rojos.',
-    60,
-    10,
-    [
-      g('Cobertura de chocolate', 260),
-      g('Leche de coco', 100),
-      g('Endulzante de stevia', 6),
-      g('Coco rallado', 230),
-      g('Cacao en polvo sin azúcar', 50),
-      g('Nueces', 2),
-    ],
-  ),
-  recipe(
     'Galletas y brownies',
     'Galletas de avena',
     'Receta de pastelería.',
