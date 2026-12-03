@@ -30,15 +30,12 @@ type Macro = keyof MacroGoals;
 const MACROS: Macro[] = ['calories', 'protein', 'carbs', 'fat'];
 const DAYS_IN_WEEK = 7;
 
-// Las categorías del seed indican en qué franja encaja una receta; los postres y las bebidas
-// entran en la merienda. El resto (Alto en proteína, Vegetariano, Sopas, Ensaladas...) sirve
+// Las categorías del seed indican en qué franja encaja una receta. Los postres y las bebidas
+// solo ocupan la merienda cuando no hay ningún snack disponible. El resto (Alto en proteína, Vegetariano, Sopas, Ensaladas...) sirve
 // para almuerzo y cena.
 const BREAKFAST_CATEGORY = 'Desayuno';
-const SNACK_CATEGORIES = new Set([
-  'Snack',
-  'Postres y repostería',
-  'Bebidas y batidos',
-]);
+const SNACK_CATEGORY = 'Snack';
+const SWEET_CATEGORIES = new Set(['Postres y repostería', 'Bebidas y batidos']);
 
 // La repostería profesional (tortas, cheesecakes, galletas, panes, trufas, cremas y rellenos) se
 // ve en el catálogo, pero no se arma sola en el plan: un pastel entero no es una comida del día.
@@ -115,10 +112,14 @@ export function generateWeeklyPlan(
 // (p. ej. el admin borró los snacks), se usa todo el catálogo.
 function buildPools(recipes: PlanRecipe[]): Map<MealType, PlanRecipe[]> {
   const breakfast = recipes.filter((r) => r.category === BREAKFAST_CATEGORY);
-  const snack = recipes.filter((r) => SNACK_CATEGORIES.has(r.category));
+  const snacks = recipes.filter((r) => r.category === SNACK_CATEGORY);
+  const sweets = recipes.filter((r) => SWEET_CATEGORIES.has(r.category));
+  const snack = snacks.length > 0 ? snacks : sweets;
   const main = recipes.filter(
     (r) =>
-      r.category !== BREAKFAST_CATEGORY && !SNACK_CATEGORIES.has(r.category),
+      r.category !== BREAKFAST_CATEGORY &&
+      r.category !== SNACK_CATEGORY &&
+      !SWEET_CATEGORIES.has(r.category),
   );
   const orAll = (pool: PlanRecipe[]) => (pool.length > 0 ? pool : recipes);
 

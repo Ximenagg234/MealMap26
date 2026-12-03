@@ -129,6 +129,20 @@ describe('generateWeeklyPlan', () => {
     expect(plan.filter((m) => m.mealType === MealType.SNACK)).toHaveLength(7);
   });
 
+  it('un postre solo ocupa la merienda cuando no hay snacks', () => {
+    // El postre calza mejor con las metas, pero con snacks disponibles no entra
+    const catalog = [...buildCatalog(), buildRecipe('p200', 'Postres y repostería', 200)];
+    const snackIds = (recipes: PlanRecipe[]) =>
+      generateWeeklyPlan(recipes, goals)
+        .filter((m) => m.mealType === MealType.SNACK)
+        .map((m) => m.recipeId);
+
+    expect(snackIds(catalog)).not.toContain('p200');
+    expect(snackIds(catalog.filter((r) => r.category !== 'Snack'))).toEqual(
+      Array(7).fill('p200'),
+    );
+  });
+
   it('es determinista: no depende del orden en que llegan las recetas', () => {
     const catalog = buildCatalog();
 
