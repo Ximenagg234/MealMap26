@@ -8,14 +8,15 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  IsUrl,
   IsUUID,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
+  Matches,
 } from 'class-validator';
+import { IMAGE_URL_PATTERN } from '../photo-path.js';
 import { RecipeIngredientLineDto } from './recipe-ingredient-line.dto.js';
 
 const trim = ({ value }: { value: unknown }) =>
@@ -60,10 +61,10 @@ export class CreateRecipeDto {
     type: String,
     nullable: true,
     example: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Foto.jpg',
-    description: 'Dirección https de la foto',
+    description: 'Dirección https de la foto, o la ruta de una foto subida',
   })
   @IsOptional()
-  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @Matches(IMAGE_URL_PATTERN, { message: 'imageUrl debe ser una dirección https' })
   @MaxLength(1000)
   imageUrl?: string | null;
 

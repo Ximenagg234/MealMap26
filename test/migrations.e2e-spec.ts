@@ -9,6 +9,7 @@ const EXPECTED_TABLES = [
   'meal_plan_entries',
   'meal_plans',
   'recipe_ingredients',
+  'recipe_photos',
   'recipes',
   'revoked_tokens',
   'shopping_checks',
