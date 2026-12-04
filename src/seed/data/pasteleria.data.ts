@@ -689,7 +689,7 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
   ),
   recipe(
     'Bases, cremas y rellenos',
-    'Crema de mantequilla de naranja Esta cantidad da para 43 macarons',
+    'Crema de mantequilla de naranja',
     'Receta de pastelería: Crema de mantequilla de naranja (relleno) Esta cantidad da para 43 macarons.',
     30,
     10,
