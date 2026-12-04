@@ -9,6 +9,7 @@ import { IngredientsModule } from './ingredients/ingredients.module.js';
 import { RecipesModule } from './recipes/recipes.module.js';
 import { FridgeModule } from './fridge/fridge.module.js';
 import { MealPlanModule } from './meal-plan/meal-plan.module.js';
+import { FavoritesModule } from './favorites/favorites.module.js';
 import { SeedModule } from './seed/seed.module.js';
 
 @Module({
@@ -28,6 +29,7 @@ import { SeedModule } from './seed/seed.module.js';
     RecipesModule,
     FridgeModule,
     MealPlanModule,
+    FavoritesModule,
     SeedModule,
   ],
 })

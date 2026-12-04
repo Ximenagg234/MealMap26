@@ -16,6 +16,7 @@ import { RemoveCoconutTruffleRecipe1797000000000 } from './1797000000000-RemoveC
 import { RemoveEstimatedQuantityNote1797100000000 } from './1797100000000-RemoveEstimatedQuantityNote.js';
 import { RenameOrangeButtercream1797200000000 } from './1797200000000-RenameOrangeButtercream.js';
 import { RemoveChocolateFruitRecipe1797300000000 } from './1797300000000-RemoveChocolateFruitRecipe.js';
+import { AddFavoriteRecipes1797400000000 } from './1797400000000-AddFavoriteRecipes.js';
 
 // Migraciones de TypeORM, en orden. Al crear una nueva con `npm run migration:generate`,
 // hay que importarla aquí y agregarla a la lista.
@@ -37,4 +38,5 @@ export const MIGRATIONS = [
   RemoveEstimatedQuantityNote1797100000000,
   RenameOrangeButtercream1797200000000,
   RemoveChocolateFruitRecipe1797300000000,
+  AddFavoriteRecipes1797400000000,
 ];

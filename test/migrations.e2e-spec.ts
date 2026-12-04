@@ -5,6 +5,7 @@ import { createTestApp } from './support/test-app.js';
 
 const EXPECTED_TABLES = [
   'categories',
+  'favorite_recipes',
   'ingredients',
   'meal_plan_entries',
   'meal_plans',
