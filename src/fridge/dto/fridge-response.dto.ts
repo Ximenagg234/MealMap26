@@ -48,6 +48,9 @@ export class SuggestedRecipeResponse {
    */
   prepTimeMinutes: number;
 
+  /** Portada de la receta, si tiene */
+  imageUrl?: string | null;
+
   /**
    * Calorías por porción (kcal)
    * @example 685.68

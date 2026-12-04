@@ -108,6 +108,7 @@ export class FridgeService {
         id: recipe.id,
         name: recipe.name,
         prepTimeMinutes: recipe.prepTimeMinutes,
+        imageUrl: recipe.imageUrl,
         calories: recipe.calories,
         protein: recipe.protein,
         carbs: recipe.carbs,

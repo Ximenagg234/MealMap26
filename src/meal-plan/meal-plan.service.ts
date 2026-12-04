@@ -191,6 +191,7 @@ export class MealPlanService {
             id: entry.recipe.id,
             name: entry.recipe.name,
             prepTimeMinutes: entry.recipe.prepTimeMinutes,
+            imageUrl: entry.recipe.imageUrl,
             calories: entry.recipe.calories,
             protein: entry.recipe.protein,
             carbs: entry.recipe.carbs,

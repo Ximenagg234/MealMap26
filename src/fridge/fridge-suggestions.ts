@@ -8,6 +8,7 @@ export interface SuggestionRecipe {
   id: string;
   name: string;
   prepTimeMinutes: number;
+  imageUrl?: string | null;
   calories: number;
   protein: number;
   carbs: number;

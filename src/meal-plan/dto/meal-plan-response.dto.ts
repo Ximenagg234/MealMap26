@@ -51,6 +51,9 @@ export class PlanRecipeResponse {
    */
   prepTimeMinutes: number;
 
+  /** Portada de la receta, si tiene */
+  imageUrl?: string | null;
+
   /**
    * Calorías por porción (kcal)
    * @example 450.7
