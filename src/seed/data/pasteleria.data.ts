@@ -611,8 +611,8 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
   ),
   recipe(
     'Bases, cremas y rellenos',
-    'Glaseado de canela (Esta cantidad da para 14 macarons',
-    'Receta de pastelería.',
+    'Glaseado de canela',
+    'Receta de pastelería: Glaseado de canela (Esta cantidad da para 14 macarons).',
     30,
     10,
     [
@@ -721,7 +721,7 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
   ),
   recipe(
     'Bases, cremas y rellenos',
-    'Crema de mantequilla de caramelo salado Estas cantidades dan para 25 macarons',
+    'Crema de mantequilla de caramelo salado',
     'Receta de pastelería: Crema de mantequilla de caramelo salado (relleno) Estas cantidades dan para 25 macarons.',
     30,
     12,
@@ -1803,7 +1803,7 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
   ),
   recipe(
     'Cheesecakes y postres fríos',
-    'Pie de limón de 10 porciones aprox.',
+    'Pie de limón',
     'Receta de pastelería: Pie de limón de 10 porciones aprox. (1/2 lb).',
     60,
     10,
