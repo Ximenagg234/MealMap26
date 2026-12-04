@@ -2645,7 +2645,7 @@ export const PASTELERIA_RECIPES: RecipeSeed[] = [
   ),
   recipe(
     'Tortas y cakes',
-    'Torta de naranja2',
+    'Torta de naranja 2',
     'Receta de pastelería: 1/4 lb (10 a 15 porciones).',
     90,
     12,
