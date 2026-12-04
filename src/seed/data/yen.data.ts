@@ -164,7 +164,7 @@ export const YEN_INGREDIENTS: IngredientSeed[] = [
 export const YEN_RECIPES: RecipeSeed[] = [
   {
     name: 'Molde de plátano maduro con huevo, espinaca y queso (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Haz puré el plátano maduro cocido y forma en un molde una base con un hueco en el centro.\nPon la espinaca, vierte los huevos y agrega el queso crema, la mozzarella y los condimentos.\nCocina en air fryer a temperatura baja hasta que el huevo cuaje y el queso se derrita.\nTermina con parmesano.',
     category: 'Salados',
@@ -185,7 +185,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Molde de plátano maduro con pollo, champiñones y queso (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Haz puré los maduros cocidos, forra un molde y dora en air fryer unos 10 minutos.\nMezcla huevos, crema, sal y orégano.\nRellena con champiñones salteados en ghee, pollo desmechado y la mezcla.\nCubre con mozzarella y gratina a temperatura baja hasta que el huevo cuaje.',
     category: 'Salados',
@@ -205,7 +205,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arroz oriental en una sartén (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el arroz y deja enfriar.\nSaltéalo en ghee con los huevos hasta que cuajen y reserva.\nSofríe la cebolla en aceite y dora la carne en cubos salpimentada.\nAgrega el brócoli picado, luego el arroz, la soya y la teriyaki.\nTermina con ajonjolí.',
     category: 'Salados',
@@ -228,7 +228,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Albóndigas en salsa cremosa de tomate seco (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla la carne con la harina de avena y los condimentos, forma bolitas y dóralas en aceite.\nEn la misma sartén sofríe cebolla, tomates secos y ajo.\nAgrega salsa napolitana, caldo, crema, parmesano y espinaca.\nDevuelve las albóndigas y cocina unos minutos.',
     category: 'Salados',
@@ -254,7 +254,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Quesadilla de carne con pico de gallo (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe cebolla y ajo, agrega la carne y la páprika y cocina bien.\nHaz un pico de gallo con cebolla morada, tomate, cilantro, limón y sal.\nArma tortilla, queso, carne, queso y otra tortilla.\nDora tapado hasta fundir el queso y sirve con pico de gallo y aguacate.',
     category: 'Salados',
@@ -283,7 +283,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arroz chino casero con pollo y camarones (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el arroz, el pollo en cubos y los camarones.\nHaz huevo revuelto en ghee y reserva.\nSofríe los vegetales en aceite.\nIncorpora todo, mezcla con las salsas y termina con ajonjolí.',
     category: 'Salados',
@@ -306,7 +306,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pinchos de pollo con mantequilla de ajo y hierbas (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Corta el pollo en cubos y mézclalo con condimentos, mayonesa y parte del parmesano.\nArma los pinchos y cocina en air fryer 20 a 25 minutos dándoles vuelta.\nDerrite el ghee con ajo y tomillo, agrega perejil y el resto del parmesano.\nBaña los pinchos.',
     category: 'Salados',
@@ -329,7 +329,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Waffles de choclo con salsa de bocadillo (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Licúa maíz, harina, sal, yogur y huevos.\nEngrasa la waflera, pon mezcla, queso y más mezcla, y dora.\nDerrite el bocadillo con el agua.\nSirve con la salsa encima.',
     category: 'Salados',
@@ -349,7 +349,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pasta con cebolla caramelizada y parmesano (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Carameliza la cebolla en ghee y sal a fuego muy bajo.\nAgrega más ghee, ajo, teriyaki, miel y crema, y sazona.\nMezcla con la pasta cocida y termina con parmesano.',
     category: 'Salados',
@@ -371,7 +371,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Dip de pollo y cebolla caramelizada (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Carameliza la cebolla en ghee a fuego bajo.\nMezcla yogur, queso crema, sal, pimienta, pollo desmechado y la cebolla.\nSirve con tostadas o papitas.',
     category: 'Ensaladas',
@@ -389,7 +389,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pollo en salsa de miel picante con espárragos y puré (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Saltea los espárragos en ghee y reserva.\nDora los filetes sazonados en aceite y reserva.\nEn la misma sartén cocina caldo, miel, soya, ajo, vinagre, pimienta roja en hojuelas, ghee y la maicena diluida.\nDevuelve el pollo para que absorba la salsa.\nSirve con puré de papa pasado por colador y los espárragos.',
     category: 'Salados',
@@ -420,7 +420,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Bowl de pollo griego (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona las papas en cubos y dóralas en air fryer.\nMarina el pollo con especias, una cucharada de yogur y limón al menos 10 minutos y dóralo.\nHaz el aderezo con yogur, pepino, hierbabuena, limón, sal y aceite.\nMezcla tomates, pimentón, cebolla y perejil.\nSirve todo en un bowl.',
     category: 'Ensaladas',
@@ -446,7 +446,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Carne con papas y chimichurri (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona las papas en cubos y cocina en air fryer 15 minutos a 200 °C moviéndolas.\nSella la carne en aceite y reserva.\nEn la misma sartén mezcla ghee, cebolla, especias, pimienta roja en hojuelas, limón, cilantro y cebollín.\nDevuelve la carne para que se impregne.\nSirve sobre las papas con queso.',
     category: 'Salados',
@@ -475,7 +475,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Miel picante (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina la miel, el vinagre, la pimienta roja en hojuelas y la salsa picante a fuego bajo hasta integrar.\nEnfría y guarda en un frasco.',
     category: 'Bases, cremas y rellenos',
@@ -494,7 +494,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Maduro con cremosa de maíz y carne (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla maíz, aguacate, cilantro, limón, yogur, ricotta y sal.\nHaz puré el maduro cocido.\nCocina la carne a tu gusto.\nSirve el puré con la carne y la ensalada cremosa.',
     category: 'Salados',
@@ -514,7 +514,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Desgranado con carne (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Saltea el maíz en ghee y pásalo a un bowl con cebolla, cilantro, yogur, ricotta, limón y sal.\nCon la sartén muy caliente sella la carne salando cada lado, volteando una sola vez.\nCórtala en tiras y sirve sobre el desgranado.',
     category: 'Salados',
@@ -535,7 +535,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Sándwich de lomo con miel picante (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe la cebolla a fuego bajo y reserva.\nEn la misma sartén dora el lomo en cubos.\nMezcla yogur, napolitana, sal, páprika y ajo.\nDora el pan y arma con salsa, lomo, cebolla, queso y miel con pimienta roja en hojuelas.',
     category: 'Salados',
@@ -562,7 +562,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Postre de oblea saludable (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla el yogur con la proteína.\nSuaviza el arequipe con un chorrito de agua caliente.\nArma por capas: yogur, arequipe, mermelada de mora, cuajada rallada y trozos de oblea.',
     category: 'Postres y repostería',
@@ -588,7 +588,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Canasticas de maduro con carne y queso (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el maduro en agua hasta que ablande y hazlo puré con ghee y sal.\nCocina la carne con hogao y salsa napolitana.\nForma canasticas en moldes y rellena con carne y queso.\nDora en air fryer y termina con cebollín.',
     category: 'Salados',
@@ -607,7 +607,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Tacos de carne con piña caramelizada (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Carameliza la piña en ghee con canela y miel.\nDora la carne salpimentada en aceite.\nLicúa aguacate, yogur y sal.\nArma los tacos con salsa, carne, piña, cebolla y cebollín.',
     category: 'Salados',
@@ -631,7 +631,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Torta de atún en air fryer (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Bate los huevos con sal, pimienta y orégano.\nAgrega atún, cebolla larga, zanahoria rallada y harina de avena.\nCocina en air fryer hasta dorar y cuajar.',
     category: 'Salados',
@@ -650,7 +650,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pollo apanado sobre salsa de aguacate (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Pasa el pollo por huevo y panko y cocina en air fryer o sartén con poco aceite.\nMezcla aguacate, ricotta, yogur, cebollín, sal, ajo y limón.\nSirve la salsa de base con lechuga y pollo encima.',
     category: 'Salados',
@@ -673,7 +673,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Sándwich de pollo cremoso (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona la pechuga, séllala hasta dorar y desméchala.\nMezcla con cebolla, zanahoria, cebollín, yogur, mostaza y condimentos.\nArma con pan y queso y dora por ambos lados.',
     category: 'Salados',
@@ -698,7 +698,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Dip de pollo con patacones (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el plátano en trozos con aceite y ajo en air fryer 10 a 15 minutos.\nAplástalos en una bolsa con aceite y devuélvelos con ghee otros 15 minutos.\nSaltea el maíz y mézclalo con cebolla, cilantro, yogur, ricotta, tajín y pollo cocido desmechado.\nSirve con los patacones.',
     category: 'Salados',
@@ -721,7 +721,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Puré con carne y ensalada cremosa de maíz (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Dora la carne en cubos y agrega ghee y ajo picado.\nMezcla maíz, cebolla, cebollín, cilantro, parte del yogur, ricotta y condimentos.\nCocina la papa, pásala por colador y sazona.\nLicúa yogur, aguacate, cilantro, sal y ajo en polvo.\nSirve todo junto.',
     category: 'Salados',
@@ -747,7 +747,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Carne encebollada con arroz integral (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe la cebolla con especias y ajo 3 a 5 minutos y reserva.\nSofríe la carne en tiras salpimentada.\nReincorpora la cebolla y termina con cilantro.\nSirve con arroz integral y aguacate.',
     category: 'Salados',
@@ -769,7 +769,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Tres arepas de arroz integral para desayunar (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina los huevos duros, mezcla las yemas con yogur y sal, agrega las claras picadas y sirve en una arepa con cilantro.\nCocina los cherry en aceite y ponlos en otra arepa con ricotta, balsámico y miel.\nDora el queso en cubos y sirve en la tercera con aguacate y miel.',
     category: 'Salados',
@@ -797,7 +797,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Maduro con carne y dip de maíz (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Dora el maduro en cubos con ghee en air fryer unos 15 minutos.\nDora el maíz y mézclalo con cebolla, cilantro, yogur, ricotta, tajín y sal.\nCocina la carne con tus especias.\nSirve maduro, carne, dip y aguacate.',
     category: 'Salados',
@@ -820,7 +820,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arepa burger césar (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Tuesta las arepas en air fryer.\nMezcla yogur, aceite, ajo, parmesano, limón, sal y pimienta; aparta un poco y mezcla el resto con la lechuga.\nExtiende la carne sazonada sobre la arepa y cocina con la carne hacia abajo.\nSirve con la ensalada y la salsa.',
     category: 'Salados',
@@ -845,7 +845,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Nachos con carne, pico de gallo y salsa de aguacate (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe cebolla y carne, sazona y cocina con la salsa napolitana.\nHaz el pico de gallo con tomate, cebolla, cilantro, limón y sal.\nLicúa aguacate, yogur, sal y pimienta.\nArma los nachos y termina con queso crema.',
     category: 'Salados',
@@ -871,7 +871,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arroz con pollo express (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el pollo en agua con cebolla, ajo, sal, páprika y laurel y desméchalo.\nEn la olla sofríe pimentones, zanahoria y cebollín.\nAgrega pollo, pasta de tomate, maíz, arroz y caldo, y cocina hasta que el arroz esté listo.\nTermina con salsa de tomate.',
     category: 'Salados',
@@ -898,7 +898,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Ensalada de carne y fajitas con aderezo de cilantro (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Salpimienta el filete, séllalo y reserva.\nSofríe pimentones y cebolla en la misma sartén.\nMezcla cilantro, aceite, limón, ajo, miel, pimienta roja en hojuelas y sal.\nCorta la carne y arma la ensalada con el aderezo.',
     category: 'Ensaladas',
@@ -927,7 +927,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Ensalada fresca de piña con pollo y arroz (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe el pollo hasta cocinar bien y córtalo en cubos.\nMezcla piña, aguacate, cebolla, cilantro, limón y sal.\nSirve sobre arroz cocido con el pollo y pimienta.',
     category: 'Ensaladas',
@@ -947,7 +947,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pasta oriental con carne y vegetales (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Saltea la carne en tiras con ghee y ajo y retira.\nSofríe cebolla, zanahoria, pimentón y cebollín.\nAgrega la pasta cocida, la carne y la salsa de soya.\nTermina con ajonjolí.',
     category: 'Salados',
@@ -970,7 +970,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arroz paisa en una sola sartén (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Dora la salchicha y el pollo sazonado.\nSofríe ajo, pimentón y cebolla.\nIncorpora el arroz cocido y la soya.\nTermina con chicharrón crocante, maduritos, maíz y cilantro.',
     category: 'Salados',
@@ -996,7 +996,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Sancocho express de lomo (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona el lomo, séllalo y reserva.\nPon en la olla la carne, los vegetales y el agua.\nAgrega mazorca y yuca, luego plátano y papa.\nCuando todo esté tierno termina con cilantro y sirve con picadillo y banano.',
     category: 'Sopas y cremas',
@@ -1023,7 +1023,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Sudado de pollo casero (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona las presas y dóralas.\nLicúa pimentón, tomate, cebollas, ajo, cilantro, pasta de tomate, agua y condimentos.\nAgrega la salsa, la papa y la mazorca y cocina hasta ablandar.\nSirve con arroz integral y cilantro.',
     category: 'Salados',
@@ -1056,7 +1056,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Bowl de salmón agridulce con mango (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla mango, cebolla, aguacate, cilantro y limón.\nSella el salmón y reserva.\nPrepara la salsa con ghee, ajo, soya, miel y pimienta roja en hojuelas y baña el salmón.\nSirve sobre arroz con la ensalada y ajonjolí.',
     category: 'Ensaladas',
@@ -1085,7 +1085,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Lentejas caseras con carne (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sofríe cebolla y carne, agrega las lentejas remojadas, la zanahoria y el agua.\nCuando la zanahoria ablande, licúala con caldo y devuélvela.\nHaz un guiso con ajo, cebollas, tomate, pasta de tomate y condimentos.\nAgrégalo con cilantro.',
     category: 'Sopas y cremas',
@@ -1110,7 +1110,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Marranitas caleñas en air fryer (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona el chicharrón con sal y limón y cocínalo en air fryer hasta crocar.\nCocina los plátanos pintones hasta ablandar.\nAplástalos en bolsa con aceite, rellena y forma bolas.\nBáñalas con limón, aceite y ajo y dóralas en air fryer.',
     category: 'Salados',
@@ -1127,7 +1127,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Ensalada de pasta césar con pollo crocante (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Pasa el pollo por harina de avena, huevo y panko y fríelo con poco aceite.\nMezcla yogur, mostaza, ajo, sal, pimienta y parmesano.\nIntegra la pasta cocida y la lechuga con el aderezo.\nSirve con el pollo y más parmesano.',
     category: 'Ensaladas',
@@ -1151,7 +1151,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Chicharrón crocante en air fryer (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sazona el chicharrón solo con sal y limón.\nCocina en air fryer volteando varias veces hasta que quede crocante.\nAñade limón y sirve con guacamole.',
     category: 'Salados',
@@ -1166,7 +1166,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Fresas con crema saludables (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla yogur, stevia, canela y proteína.\nArma vasos por capas con la crema, las fresas y la cuajada.',
     category: 'Postres y repostería',
@@ -1187,7 +1187,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Fríjoles sin olla pitadora (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Remoja los fríjoles desde el día anterior.\nSofríe cebollas y ajo, agrega fríjoles y agua y tapa.\nAl hervir pon pimentón y zanahoria y repón agua caliente.\nLicúa solo pimentón y zanahoria, devuélvelos y sala.\nSirve con cilantro y hogao.',
     category: 'Sopas y cremas',
@@ -1209,7 +1209,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Pinchos de queso asado con miel picante (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Ensarta cubos de queso en palillos.\nDóralos en air fryer.\nMezcla miel, páprika y pimienta roja en hojuelas y baña.',
     category: 'Salados',
@@ -1228,7 +1228,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Tostadas de salmón con piña caramelizada (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Dora la piña en ghee con canela y miel.\nCocina el salmón sazonado, desmenúzalo con cebollín y limón.\nLicúa aguacate, yogur, limón, cilantro, sal y agua.\nSirve sobre arepas crocantes con salsa, salmón, piña y cebolla.',
     category: 'Salados',
@@ -1260,7 +1260,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Crema de zapallo express (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina todos los vegetales, el pollo y los condimentos en agua hasta ablandar.\nRetira el pollo y el cilantro y licúa.\nSirve con pollo desmechado, queso, maduritos y cilantro.',
     category: 'Sopas y cremas',
@@ -1284,7 +1284,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Bowl fresco de pollo con aderezo de miel y limón (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina el pollo en cubos.\nMezcla miel, limón, aceite, sal, pimienta y ajonjolí.\nCombina todo con el aderezo.',
     category: 'Ensaladas',
@@ -1307,7 +1307,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Sushi de maduro con queso (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla yogur, ajo, sal y limón.\nCorta el maduro en láminas largas y dóralas en ghee.\nEnvuelve cubos de queso y sirve con la salsa.',
     category: 'Salados',
@@ -1325,7 +1325,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Desayuno de pan, huevo y queso en la sartén (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Acomoda el pan en triángulos en la sartén y vierte los huevos batidos.\nAgrega queso, tomate, aguacate y condimentos.\nDobla, dora por ambos lados y corta.',
     category: 'Salados',
@@ -1344,7 +1344,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Lomo salteado express (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Sella el lomo sazonado.\nMezcla vinagre, soya y maicena.\nAgrega cebolla, tomate sin semillas y la salsa y cocina unos minutos.\nTermina con cilantro y sirve con arroz.',
     category: 'Salados',
@@ -1367,7 +1367,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Calentado de fríjoles (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Cocina antes los fríjoles y el arroz o usa los del día anterior.\nDerrite el ghee y mezcla hogao, fríjoles, arroz y maduritos.\nPrepara el huevo, ponlo encima y agrega cilantro.',
     category: 'Salados',
@@ -1386,7 +1386,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Arroz asiático con pollo teriyaki (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla el pollo con condimentos y teriyaki y dóralo en air fryer.\nSaltea los vegetales y revuelve el huevo en el centro.\nAgrega el arroz cocido y la soya.\nSirve con el pollo, ajonjolí y miel.',
     category: 'Salados',
@@ -1412,7 +1412,7 @@ export const YEN_RECIPES: RecipeSeed[] = [
   },
   {
     name: 'Bowl de pollo con maíz y cuajada (al estilo Yen)',
-    description: 'Receta de @yenescobar_. Las cantidades son estimadas.',
+    description: 'Receta de @yenescobar_.',
     instructions:
       'Mezcla el aderezo con yogur, limón y especias.\nDora el pollo y reserva.\nSaltea el maíz y mézclalo con cebolla, pimentón, cebollín, cuajada, cilantro y el aderezo.\nSirve con arroz y el pollo.',
     category: 'Ensaladas',

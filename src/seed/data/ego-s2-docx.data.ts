@@ -52,16 +52,15 @@ const u = (ingredient: string, quantity: number) => ({
 const recipe = (
   category: string,
   name: string,
-  estimated: boolean,
+  // Marca las fichas con cantidades calculadas a ojo
+  _estimated: boolean,
   prepTimeMinutes: number,
   servingSize: number,
   instructions: string,
   ingredients: RecipeSeed['ingredients'],
 ): RecipeSeed => ({
   name: `${name} (al estilo Ego)`,
-  description: estimated
-    ? 'Ficha de mis clases de cocina. La ficha decía «c/n»: las cantidades son estimadas.'
-    : 'Ficha de mis clases de cocina.',
+  description: 'Ficha de mis clases de cocina.',
   instructions,
   category,
   prepTimeMinutes,
